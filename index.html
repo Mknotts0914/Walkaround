@@ -1296,14 +1296,14 @@ class Component extends DCLogic {
           dealerBox: 'width: 26px; height: 26px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #FFFFFF; ' + (this.state.dealer ? 'border: 0; background: #1C1F23' : 'border: 2px solid #6B7280; background: #FFFFFF'),
           dealerRowStyle: 'min-height: 60px; border-radius: 12px; font: inherit; padding: 10px 12px; display: flex; align-items: center; gap: 12px; ' + (this.state.dealer ? 'border: 2px solid #1C1F23; background: #FFFBEB' : 'border: 1px solid #D1D5DB; background: #FFFFFF'),
           toggleDealer: () => this.setState({ dealer: !this.state.dealer }),
-          routeLine: this.state.dealer ? 'Goes to the branch service department and the PSR as a parts order and a service request, with the machine, serial number and hours.' : 'Goes to the branch service department and the PSR, with the machine, serial number and hours.',
+          routeLine: this.state.dealer ? 'Goes to the branch parts and service departments and the PSR as a parts order and a service request, with the machine, serial number and hours.' : 'Goes to the branch parts and service departments and the PSR, with the machine, serial number and hours.',
           submitStyle: 'width: 100%; height: 56px; border: 0; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 700; ' + (po ? 'background: #FFC20E; color: #1C1F23' : 'background: #E5E7EB; color: #374151'),
           submitOrder: () => {
             if (!po) { this.setState({ poMissing: true }); return; }
             this.setState({ ordering: false, picked: {}, po: '', dealer: false, orderSent: { po, n, dealer: !!this.state.dealer } });
           },
           orderSent: !!this.state.orderSent,
-          sentLine: this.state.orderSent ? (this.state.orderSent.dealer ? 'Order and service request sent: ' : 'Order sent: ') + this.state.orderSent.n + ' items on PO ' + this.state.orderSent.po + ' to the branch service department and PSR.' : ''
+          sentLine: this.state.orderSent ? (this.state.orderSent.dealer ? 'Order and service request sent: ' : 'Order sent: ') + this.state.orderSent.n + ' items on PO ' + this.state.orderSent.po + ' to the branch parts and service departments and the PSR.' : ''
         };
       })(),
       isTech: this.state.view === 'tech', isCustomer: this.state.view === 'customer',
