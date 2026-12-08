@@ -777,6 +777,23 @@ button{cursor:pointer}
           <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 700; color: #111827">PO number <span style="font-size: 12px; font-weight: 600; color: #B91C1C">Required</span>
             <input value="{{ poVal }}" onInput="{{ setPo }}" placeholder="Enter the customer PO" style="{{ poStyle }}">
           </label>
+          <div style="{{ dealerRowStyle }}">
+            <span style="font-size: 15px; font-weight: 700; color: #111827">Service to be performed by dealer? <span style="font-size: 12px; font-weight: 600; color: #B91C1C">Required</span></span>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <button onClick="{{ dealerYes }}" aria-pressed="{{ dealerYesPressed }}" style="{{ dealerYesStyle }}">Yes, dealer does the service</button>
+              <button onClick="{{ dealerNo }}" aria-pressed="{{ dealerNoPressed }}" style="{{ dealerNoStyle }}">No, parts only</button>
+            </div>
+            <sc-if value="{{ dealerOn }}" hint-placeholder-val="{{ false }}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Preferred date
+                  <input type="date" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 15px; color: #111827; background: #FFFFFF; min-width: 0">
+                </label>
+                <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Machine location
+                  <input placeholder="Job site or yard" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 15px; color: #111827; background: #FFFFFF; min-width: 0">
+                </label>
+              </div>
+            </sc-if>
+          </div>
           <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ orderHead }}</span><span>QTY</span></div>
           <div style="display: flex; flex-direction: column; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px">
             <sc-for list="{{ pickedRows }}" as="o" hint-placeholder-count="5">
@@ -789,23 +806,6 @@ button{cursor:pointer}
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Notes for parts (optional)
             <textarea rows="2" placeholder="Will call, deliver to job site, needed by…" style="box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; font-weight: 400; color: #111827; resize: none"></textarea>
           </label>
-          <button onClick="{{ toggleDealer }}" aria-pressed="{{ dealerPressed }}" style="{{ dealerRowStyle }}">
-            <span style="{{ dealerBox }}">{{ dealerMark }}</span>
-            <span style="display: flex; flex-direction: column; gap: 2px; text-align: left">
-              <span style="font-size: 15px; font-weight: 700; color: #111827">Service to be performed by dealer</span>
-              <span style="font-size: 12px; color: #4B5563">Check if the dealer's technicians should do this service, not just supply the parts.</span>
-            </span>
-          </button>
-          <sc-if value="{{ dealerOn }}" hint-placeholder-val="{{ false }}">
-            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Preferred date
-                <input type="date" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 15px; color: #111827; min-width: 0">
-              </label>
-              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Machine location
-                <input placeholder="Job site or yard" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 15px; color: #111827; min-width: 0">
-              </label>
-            </div>
-          </sc-if>
           <div style="display: flex; gap: 8px; align-items: flex-start; background: #F2F3F5; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 18px; color: #374151">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
             <span>{{ routeLine }}</span>
@@ -1283,24 +1283,32 @@ class Component extends DCLogic {
           selectAll: () => { const next = Object.assign({}, picked); shown.forEach((x) => { next[x.name] = !allOn; }); this.setState({ picked: next, orderSent: null }); },
           pickedRows, orderHead: n + (n === 1 ? ' ITEM' : ' ITEMS') + ' FOR ' + fmtH(nextIv) + ' H SERVICE',
           ordering: !!this.state.ordering,
-          openOrder: () => this.setState({ ordering: true, poMissing: false }),
+          openOrder: () => this.setState({ ordering: true, poMissing: false, dealer: null, dealerMissing: false }),
           closeOrder: () => this.setState({ ordering: false }),
           poVal: this.state.po || '',
           setPo: (e) => this.setState({ po: e.target.value, poMissing: false }),
           poStyle: 'height: 52px; box-sizing: border-box; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 18px; font-weight: 600; color: #111827; background: #FFFFFF; ' + (this.state.poMissing ? 'border: 2px solid #B91C1C' : 'border: 2px solid #9CA3AF'),
-          submitDisabled: po ? 'false' : 'true',
-          submitLabel: po ? (this.state.dealer ? 'Submit order and service request' : 'Submit order') : 'Enter a PO number to submit',
-          dealerOn: !!this.state.dealer,
-          dealerPressed: this.state.dealer ? 'true' : 'false',
-          dealerMark: this.state.dealer ? '✓' : '',
-          dealerBox: 'width: 26px; height: 26px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #FFFFFF; ' + (this.state.dealer ? 'border: 0; background: #1C1F23' : 'border: 2px solid #6B7280; background: #FFFFFF'),
-          dealerRowStyle: 'min-height: 60px; border-radius: 12px; font: inherit; padding: 10px 12px; display: flex; align-items: center; gap: 12px; ' + (this.state.dealer ? 'border: 2px solid #1C1F23; background: #FFFBEB' : 'border: 1px solid #D1D5DB; background: #FFFFFF'),
-          toggleDealer: () => this.setState({ dealer: !this.state.dealer }),
-          routeLine: this.state.dealer ? 'Goes to the branch parts and service departments and the PSR as a parts order and a service request, with the machine, serial number and hours.' : 'Goes to the branch parts and service departments and the PSR, with the machine, serial number and hours.',
-          submitStyle: 'width: 100%; height: 56px; border: 0; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 700; ' + (po ? 'background: #FFC20E; color: #1C1F23' : 'background: #E5E7EB; color: #374151'),
+          ...(() => {
+            const d = this.state.dealer;
+            const ready = !!po && (d === true || d === false);
+            const yn = 'flex: 1; min-height: 48px; border-radius: 10px; font: inherit; font-size: 14px; padding: 4px 8px; ';
+            return {
+              submitDisabled: ready ? 'false' : 'true',
+              submitLabel: !po ? 'Enter a PO number to submit' : (d !== true && d !== false) ? 'Answer the dealer service question' : (d ? 'Submit order and service request' : 'Submit order'),
+              submitStyle: 'width: 100%; height: 56px; border: 0; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 700; ' + (ready ? 'background: #FFC20E; color: #1C1F23' : 'background: #E5E7EB; color: #374151'),
+              dealerOn: d === true,
+              dealerYesPressed: d === true ? 'true' : 'false', dealerNoPressed: d === false ? 'true' : 'false',
+              dealerYesStyle: yn + (d === true ? 'border: 0; background: #1C1F23; color: #FFFFFF; font-weight: 700' : 'border: 1px solid #9CA3AF; background: #FFFFFF; color: #111827; font-weight: 600'),
+              dealerNoStyle: yn + (d === false ? 'border: 0; background: #1C1F23; color: #FFFFFF; font-weight: 700' : 'border: 1px solid #9CA3AF; background: #FFFFFF; color: #111827; font-weight: 600'),
+              dealerRowStyle: 'border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; ' + (this.state.dealerMissing && d == null ? 'border: 2px solid #B91C1C; background: #FEF2F2' : 'border: 1px solid #D1D5DB; background: #F9FAFB'),
+              dealerYes: () => this.setState({ dealer: true, dealerMissing: false }),
+              dealerNo: () => this.setState({ dealer: false, dealerMissing: false })
+            };
+          })(),
+          routeLine: this.state.dealer === true ? 'Goes to the branch parts and service departments and the PSR as a parts order and a service request, with the machine, serial number and hours.' : 'Goes to the branch parts and service departments and the PSR, with the machine, serial number and hours.',
           submitOrder: () => {
-            if (!po) { this.setState({ poMissing: true }); return; }
-            this.setState({ ordering: false, picked: {}, po: '', dealer: false, orderSent: { po, n, dealer: !!this.state.dealer } });
+            if (!po || (this.state.dealer !== true && this.state.dealer !== false)) { this.setState({ poMissing: !po, dealerMissing: this.state.dealer == null }); return; }
+            this.setState({ ordering: false, picked: {}, po: '', dealer: null, orderSent: { po, n, dealer: this.state.dealer === true } });
           },
           orderSent: !!this.state.orderSent,
           sentLine: this.state.orderSent ? (this.state.orderSent.dealer ? 'Order and service request sent: ' : 'Order sent: ') + this.state.orderSent.n + ' items on PO ' + this.state.orderSent.po + ' to the branch parts and service departments and the PSR.' : ''
