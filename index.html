@@ -492,7 +492,7 @@ button{cursor:pointer}
       <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0">
         <span style="font-size: 20px; font-weight: 700">Volvo EC220EL</span>
         <span style="font-size: 14px; color: #4B5563">Excavator · S/N 300123</span>
-        <span style="font-size: 14px; color: #4B5563">[Customer] · 4,812 hrs</span>
+        <span style="font-size: 14px; color: #4B5563">[Customer] · {{ hoursText }}</span>
         <span style="font-size: 12px; font-weight: 700; color: #1C1F23; background: #E1E4E8; border-radius: 6px; padding: 3px 7px; align-self: flex-start; margin-top: 2px">TAG RW-000123</span>
       </div>
       <div style="padding: 4px; border: 1px solid #E5E7EB; border-radius: 4px; flex-shrink: 0">
@@ -963,6 +963,7 @@ class Component extends DCLogic {
     const off = 'height: 40px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: #4B5563; padding: 0 2px';
     const tab = this.state.tab;
     return {
+      hoursText: fmtH(hours) + ' hrs',
       qr, parts, fluidRows, chips, serviceRows, logItems, logChips,
       isFluids: tab === 'fluids', isServices: tab === 'services', isHistory: tab === 'history',
       fluidsTabStyle: tab === 'fluids' ? on : off,
