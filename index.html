@@ -615,10 +615,11 @@ button{cursor:pointer}
           </sc-for>
         </div>
         <div style="flex-grow: 1; min-height: 0; overflow-y: auto; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px 6px">
-          <div style="height: 30px; display: flex; align-items: flex-end; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ partsHead }}</span><span>QTY · EVERY</span></div>
+          <div style="height: 30px; display: flex; align-items: flex-end; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ partsHead }}</span><button onClick="{{ selectAll }}" style="border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 700; color: #1C1F23; text-decoration: underline; padding: 0 0 2px">{{ selectAllLabel }}</button></div>
           <sc-for list="{{ parts }}" as="f" hint-placeholder-count="8">
-            <div style="min-height: 46px; padding: 5px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #F0F1F3">
-              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <button onClick="{{ f.toggle }}" aria-pressed="{{ f.pressed }}" style="width: 100%; min-height: 50px; padding: 5px 0; box-sizing: border-box; border: 0; border-bottom: 1px solid #F0F1F3; background: transparent; font: inherit; color: #111827; text-align: left; display: flex; align-items: center; gap: 10px">
+              <span style="{{ f.boxStyle }}">{{ f.mark }}</span>
+              <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
                 <span style="font-size: 14px; font-weight: 600">{{ f.name }}</span>
                 <span style="font-size: 12px; color: #4B5563">{{ f.sub }}</span>
               </div>
@@ -626,12 +627,13 @@ button{cursor:pointer}
                 <span style="font-size: 14px; font-weight: 700">{{ f.qty }}</span>
                 <span style="font-size: 11px; color: #4B5563">{{ f.every }}</span>
               </div>
-            </div>
+            </button>
           </sc-for>
           <div style="height: 32px; display: flex; align-items: flex-end; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ fluidsHead }}</span><span>QTY · EVERY</span></div>
           <sc-for list="{{ fluidRows }}" as="f" hint-placeholder-count="3">
-            <div style="min-height: 46px; padding: 5px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #F0F1F3">
-              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <button onClick="{{ f.toggle }}" aria-pressed="{{ f.pressed }}" style="width: 100%; min-height: 50px; padding: 5px 0; box-sizing: border-box; border: 0; border-bottom: 1px solid #F0F1F3; background: transparent; font: inherit; color: #111827; text-align: left; display: flex; align-items: center; gap: 10px">
+              <span style="{{ f.boxStyle }}">{{ f.mark }}</span>
+              <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
                 <span style="font-size: 14px; font-weight: 600">{{ f.name }}</span>
                 <span style="font-size: 12px; color: #4B5563">{{ f.sub }}</span>
               </div>
@@ -639,10 +641,19 @@ button{cursor:pointer}
                 <span style="font-size: 14px; font-weight: 700">{{ f.qty }}</span>
                 <span style="font-size: 11px; color: #4B5563">{{ f.every }}</span>
               </div>
-            </div>
+            </button>
           </sc-for>
           <div style="font-size: 11px; color: #6B7280; padding-top: 8px">From Volvo maintenance plan, printed Oct 23, 2025. High dust, 50% hammer use.</div>
         </div>
+        <sc-if value="{{ hasPicked }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ openOrder }}" style="min-height: 52px; flex-shrink: 0; border: 0; border-radius: 12px; background: #1C1F23; color: #FFFFFF; font: inherit; padding: 6px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+            <span style="font-size: 14px; font-weight: 600; color: #E5E7EB">{{ pickedLabel }}</span>
+            <span style="font-size: 16px; font-weight: 700; color: #FFC20E">Order parts</span>
+          </button>
+        </sc-if>
+        <sc-if value="{{ orderSent }}" hint-placeholder-val="{{ false }}">
+          <div style="flex-shrink: 0; border-radius: 12px; border: 1px solid #A7F3D0; background: #ECFDF5; color: #065F46; padding: 10px 14px; font-size: 14px; line-height: 19px; font-weight: 600">{{ sentLine }}</div>
+        </sc-if>
         </div>
       </sc-if>
       <sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
@@ -753,6 +764,42 @@ button{cursor:pointer}
       {{ startLabel }}
     </a>
   </div>
+  <sc-if value="{{ ordering }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(17, 24, 39, 0.55); display: flex; flex-direction: column; justify-content: flex-end; z-index: 5">
+      <div style="background: #FFFFFF; border-radius: 20px 20px 0 0; max-height: 92%; display: flex; flex-direction: column">
+        <div style="padding: 16px 16px 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E5E7EB">
+          <span style="font-size: 18px; font-weight: 700">Order parts</span>
+          <button onClick="{{ closeOrder }}" aria-label="Close" style="width: 44px; height: 44px; border: 0; background: transparent; color: #111827; display: flex; align-items: center; justify-content: center; padding: 0">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div style="flex-grow: 1; min-height: 0; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 700; color: #111827">PO number <span style="font-size: 12px; font-weight: 600; color: #B91C1C">Required</span>
+            <input value="{{ poVal }}" onInput="{{ setPo }}" placeholder="Enter the customer PO" style="{{ poStyle }}">
+          </label>
+          <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ orderHead }}</span><span>QTY</span></div>
+          <div style="display: flex; flex-direction: column; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px">
+            <sc-for list="{{ pickedRows }}" as="o" hint-placeholder-count="5">
+              <div style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #F0F1F3; font-size: 14px">
+                <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">{{ o.name }}</span><span style="font-size: 12px; color: #4B5563">{{ o.sub }}</span></div>
+                <span style="font-weight: 700; flex-shrink: 0">{{ o.qty }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Notes for parts (optional)
+            <textarea rows="2" placeholder="Will call, deliver to job site, needed by…" style="box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; font-weight: 400; color: #111827; resize: none"></textarea>
+          </label>
+          <div style="display: flex; gap: 8px; align-items: flex-start; background: #F2F3F5; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 18px; color: #374151">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            <span>Goes to the branch service department and the PSR, with the machine, serial number and hours.</span>
+          </div>
+        </div>
+        <div style="padding: 12px 16px 24px; border-top: 1px solid #E5E7EB">
+          <button onClick="{{ submitOrder }}" aria-disabled="{{ submitDisabled }}" style="{{ submitStyle }}">{{ submitLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
   <sc-if value="{{ logging }}" hint-placeholder-val="{{ false }}">
     <div style="position: absolute; inset: 0; background: rgba(17, 24, 39, 0.55); display: flex; flex-direction: column; justify-content: flex-end; z-index: 5">
       <div style="background: #FFFFFF; border-radius: 20px 20px 0 0; max-height: 92%; display: flex; flex-direction: column">
@@ -1121,8 +1168,11 @@ class Component extends DCLogic {
     const pick = this.state.interval ?? nextIv;
     const fits = (x) => pick === 'all' || pick % x.iv === 0;
     const fmt = (x) => Object.assign({}, x, { sub: x.sub.replace(/VOE\d+/g, 'VOE ••••••'), every: x.iv.toLocaleString('en-US') + ' h' });
-    const parts = PARTS.filter(fits).map(fmt);
-    const fluidRows = FLUIDS.filter(fits).map(fmt);
+    const picked = this.state.picked || {};
+    const box = (on) => 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #FFFFFF; ' + (on ? 'border: 0; background: #1C1F23' : 'border: 2px solid #6B7280; background: #FFFFFF');
+    const pickable = (x) => { const on = !!picked[x.name]; return Object.assign({}, x, { mark: on ? '✓' : '', boxStyle: box(on), pressed: on ? 'true' : 'false', toggle: () => this.setState({ picked: Object.assign({}, picked, { [x.name]: !on }), orderSent: null }) }); };
+    const parts = PARTS.filter(fits).map(fmt).map(pickable);
+    const fluidRows = FLUIDS.filter(fits).map(fmt).map(pickable);
     const chipBase = 'height: 40px; border-radius: 20px; font: inherit; font-size: 14px; padding: 0; ';
     const chips = [500, 1000, 2000, 'all'].map((v) => ({
       label: v === 'all' ? 'All' : v.toLocaleString('en-US') + ' h',
@@ -1203,6 +1253,35 @@ class Component extends DCLogic {
     const tab = this.state.tab;
     return {
       hoursText: fmtH(hours) + ' hrs',
+      ...(() => {
+        const shown = parts.concat(fluidRows);
+        const pickedRows = PARTS.concat(FLUIDS).filter((x) => picked[x.name]).map(fmt);
+        const allOn = shown.length > 0 && shown.every((x) => picked[x.name]);
+        const po = (this.state.po || '').trim();
+        const n = pickedRows.length;
+        return {
+          hasPicked: n > 0 && !this.state.ordering,
+          pickedLabel: n + (n === 1 ? ' item selected' : ' items selected'),
+          selectAllLabel: allOn ? 'Clear all' : 'Select all',
+          selectAll: () => { const next = Object.assign({}, picked); shown.forEach((x) => { next[x.name] = !allOn; }); this.setState({ picked: next, orderSent: null }); },
+          pickedRows, orderHead: n + (n === 1 ? ' ITEM' : ' ITEMS') + ' FOR ' + fmtH(nextIv) + ' H SERVICE',
+          ordering: !!this.state.ordering,
+          openOrder: () => this.setState({ ordering: true, poMissing: false }),
+          closeOrder: () => this.setState({ ordering: false }),
+          poVal: this.state.po || '',
+          setPo: (e) => this.setState({ po: e.target.value, poMissing: false }),
+          poStyle: 'height: 52px; box-sizing: border-box; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 18px; font-weight: 600; color: #111827; background: #FFFFFF; ' + (this.state.poMissing ? 'border: 2px solid #B91C1C' : 'border: 2px solid #9CA3AF'),
+          submitDisabled: po ? 'false' : 'true',
+          submitLabel: po ? 'Submit order' : 'Enter a PO number to submit',
+          submitStyle: 'width: 100%; height: 56px; border: 0; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 700; ' + (po ? 'background: #FFC20E; color: #1C1F23' : 'background: #E5E7EB; color: #374151'),
+          submitOrder: () => {
+            if (!po) { this.setState({ poMissing: true }); return; }
+            this.setState({ ordering: false, picked: {}, po: '', orderSent: { po, n } });
+          },
+          orderSent: !!this.state.orderSent,
+          sentLine: this.state.orderSent ? 'Order sent: ' + this.state.orderSent.n + ' items on PO ' + this.state.orderSent.po + ' to the branch service department and PSR.' : ''
+        };
+      })(),
       isTech: this.state.view === 'tech', isCustomer: this.state.view === 'customer',
       techBtn: 'height: 32px; border: 0; border-radius: 7px; font: inherit; font-size: 13px; padding: 0 10px; ' + (this.state.view === 'tech' ? 'background: #FFC20E; color: #1C1F23; font-weight: 700' : 'background: transparent; color: #E5E7EB; font-weight: 500'),
       custBtn: 'height: 32px; border: 0; border-radius: 7px; font: inherit; font-size: 13px; padding: 0 10px; ' + (this.state.view === 'customer' ? 'background: #FFC20E; color: #1C1F23; font-weight: 700' : 'background: transparent; color: #E5E7EB; font-weight: 500'),
@@ -1341,6 +1420,9 @@ let current = null;
 function draw() {
   const name = route(); const app = document.getElementById('app');
   const scrollers = [...app.querySelectorAll('[style*="overflow-y: auto"]')].map(e => e.scrollTop);
+  const fields = [...app.querySelectorAll('input, textarea')];
+  const act = document.activeElement; const fi = fields.indexOf(act);
+  const sel = fi >= 0 ? [act.selectionStart, act.selectionEnd] : null;
   if (!inst[name]) inst[name] = new SCREENS[name]({});
   const tpl = document.getElementById('t-' + name).content;
   const nodes = [...tpl.childNodes].flatMap(c => render(c, inst[name].renderVals() || {}));
@@ -1360,6 +1442,7 @@ function draw() {
     nodes.forEach(n => app.appendChild(n));
     if (name === current) [...app.querySelectorAll('[style*="overflow-y: auto"]')].forEach((e, i) => e.scrollTop = scrollers[i] || 0);
   }
+  if (name === current && fi >= 0) { const f2 = [...app.querySelectorAll('input, textarea')].at(fi); if (f2) { f2.focus(); try { f2.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
   if (name !== current) window.scrollTo(0, 0);
   current = name;
   document.querySelectorAll('#app button:not([onclick])').forEach(b => {
