@@ -476,7 +476,7 @@ button{cursor:pointer}
 </div>
 </template><template id="t-Profile">
 
-<div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #F2F3F5; font-family: Inter, system-ui, sans-serif; color: #111827">
+<div style="width: 100%; height: 100%; box-sizing: border-box; position: relative; display: flex; flex-direction: column; background: #F2F3F5; font-family: Inter, system-ui, sans-serif; color: #111827">
   <div style="height: 64px; flex-shrink: 0; background: #1C1F23; display: flex; align-items: center; gap: 4px; padding: 0 8px">
     <a href="#Scan" aria-label="Back to scan" style="width: 44px; height: 44px; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
@@ -501,9 +501,10 @@ button{cursor:pointer}
         </div>
       </div>
     </div>
-    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #E1E4E8; border-radius: 10px; padding: 4px; gap: 4px; flex-shrink: 0">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #E1E4E8; border-radius: 10px; padding: 4px; gap: 4px; flex-shrink: 0">
       <button onClick="{{ showFluids }}" style="{{ fluidsTabStyle }}">Fluids &amp; filters</button>
-      <button onClick="{{ showHistory }}" style="{{ historyTabStyle }}">History (4)</button>
+      <button onClick="{{ showServices }}" style="{{ servicesTabStyle }}">Services</button>
+      <button onClick="{{ showHistory }}" style="{{ historyTabStyle }}">Inspections</button>
     </div>
     <sc-if value="{{ isFluids }}" hint-placeholder-val="{{ true }}">
       <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
@@ -550,6 +551,53 @@ button{cursor:pointer}
       </div>
       </div>
     </sc-if>
+    <sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
+      <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex-shrink: 0">
+          <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: #4B5563">LAST SERVICE</span>
+            <span style="font-size: 15px; font-weight: 700">{{ lastTitle }}</span>
+            <span style="font-size: 12px; color: #4B5563">{{ lastSub }}</span>
+          </div>
+          <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: #4B5563">NEXT DUE</span>
+            <span style="font-size: 15px; font-weight: 700">{{ nextShort }}</span>
+            <span style="font-size: 12px; color: #4B5563">{{ nextShortSub }}</span>
+          </div>
+        </div>
+        <button onClick="{{ openLog }}" style="height: 48px; flex-shrink: 0; border: 2px solid #1C1F23; border-radius: 12px; background: #1C1F23; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC20E" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Log completed service
+        </button>
+        <div style="flex-grow: 1; min-height: 0; overflow-y: auto; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px">
+          <sc-for list="{{ serviceRows }}" as="sv" hint-placeholder-count="4">
+            <div style="border-bottom: 1px solid #F0F1F3">
+              <button onClick="{{ sv.toggle }}" style="width: 100%; min-height: 64px; border: 0; background: transparent; font: inherit; text-align: left; padding: 10px 12px; display: flex; align-items: center; gap: 10px; color: #111827">
+                <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                  <span style="font-size: 15px; font-weight: 700">{{ sv.title }}</span>
+                  <span style="font-size: 12px; color: #4B5563">{{ sv.sub }}</span>
+                </div>
+                <span style="{{ sv.chipStyle }}">{{ sv.chip }}</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; transform: {{ sv.rot }}"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <sc-if value="{{ sv.open }}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px">
+                  <sc-for list="{{ sv.items }}" as="it" hint-placeholder-count="5">
+                    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px">
+                      <span style="{{ it.dotStyle }}">{{ it.mark }}</span>
+                      <span style="color: {{ it.color }}">{{ it.name }}</span>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ sv.hasNote }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin-top: 4px; background: #F2F3F5; border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 18px; color: #374151">{{ sv.note }}</div>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
     <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
       <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; display: flex; flex-direction: column">
         <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3; text-decoration: none">
@@ -586,6 +634,48 @@ button{cursor:pointer}
       Start inspection
     </a>
   </div>
+  <sc-if value="{{ logging }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(17, 24, 39, 0.55); display: flex; flex-direction: column; justify-content: flex-end; z-index: 5">
+      <div style="background: #FFFFFF; border-radius: 20px 20px 0 0; max-height: 92%; display: flex; flex-direction: column">
+        <div style="padding: 16px 16px 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E5E7EB">
+          <span style="font-size: 18px; font-weight: 700">Log completed service</span>
+          <button onClick="{{ closeLog }}" aria-label="Close" style="width: 44px; height: 44px; border: 0; background: transparent; color: #111827; display: flex; align-items: center; justify-content: center; padding: 0">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div style="flex-grow: 1; min-height: 0; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{ logChips }}" as="ch" hint-placeholder-count="3">
+              <button onClick="{{ ch.pick }}" style="{{ ch.style }}">{{ ch.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Hour meter
+              <input value="4,812" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; min-width: 0">
+            </label>
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Technician
+              <input value="[Technician]" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; min-width: 0">
+            </label>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>DONE? UNCHECK ANYTHING SKIPPED</span><span>{{ logCount }}</span></div>
+          <div style="display: flex; flex-direction: column; border: 1px solid #E5E7EB; border-radius: 12px">
+            <sc-for list="{{ logItems }}" as="it" hint-placeholder-count="8">
+              <button onClick="{{ it.toggle }}" style="min-height: 44px; border: 0; border-bottom: 1px solid #F0F1F3; background: transparent; font: inherit; text-align: left; padding: 6px 12px; display: flex; align-items: center; gap: 10px; color: #111827">
+                <span style="{{ it.boxStyle }}">{{ it.mark }}</span>
+                <span style="font-size: 14px; font-weight: 500; text-decoration: {{ it.strike }}; color: {{ it.color }}">{{ it.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Notes
+            <textarea rows="2" placeholder="Parts on order, findings, oil samples taken…" style="box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; font-weight: 400; color: #111827; resize: none"></textarea>
+          </label>
+        </div>
+        <div style="padding: 12px 16px 24px; border-top: 1px solid #E5E7EB">
+          <button onClick="{{ saveLog }}" style="width: 100%; height: 56px; border: 0; border-radius: 12px; background: #FFC20E; color: #1C1F23; font: inherit; font-size: 18px; font-weight: 700">Save service</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
 </div>
 </template><template id="t-Label">
 
@@ -751,7 +841,7 @@ SCREENS.Profile = (function(){
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'fluids' };
+    this.state = { tab: 'fluids', open: 's4500', logging: false, logIv: null, skipped: {}, added: [] };
   }
   renderVals() {
     // From the Volvo EC220EL maintenance plan (Oct 23, 2025)
@@ -798,6 +888,49 @@ class Component extends DCLogic {
         : chipBase + 'border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-weight: 500',
       pick: () => this.setState({ interval: v })
     }));
+    const SERVICES = [
+      { id: 's4500', date: 'Oct 20, 2026', hrs: 4500, iv: 500, by: '[Technician]', skipped: [], note: '' },
+      { id: 's4000', date: 'May 28, 2026', hrs: 4000, iv: 2000, by: '[Technician]', skipped: ['Air compressor filters'], note: 'Air compressor filters on back order. Installed Jun 9 at 4,031 hrs.' },
+      { id: 's3500', date: 'Feb 11, 2026', hrs: 3500, iv: 500, by: '[Technician]', skipped: [], note: 'Oil samples taken: engine and hydraulic.' },
+      { id: 's3000', date: 'Nov 6, 2025', hrs: 3000, iv: 1000, by: '[Technician]', skipped: [], note: '' }
+    ];
+    const allSvc = this.state.added.concat(SERVICES);
+    const itemsFor = (iv) => PARTS.concat(FLUIDS).filter((x) => iv % x.iv === 0).map((x) => x.name);
+    const chipOk = 'font-size: 11px; font-weight: 700; border-radius: 5px; padding: 3px 7px; flex-shrink: 0; color: #FFFFFF; background: #15803D';
+    const chipWarn = 'font-size: 11px; font-weight: 700; border-radius: 5px; padding: 3px 7px; flex-shrink: 0; color: #1C1F23; background: #FCD34D';
+    const serviceRows = allSvc.map((v) => {
+      const open = this.state.open === v.id;
+      return {
+        title: v.iv.toLocaleString('en-US') + ' h service',
+        sub: v.date + ' · ' + v.hrs.toLocaleString('en-US') + ' hrs · ' + v.by,
+        chip: v.skipped.length ? v.skipped.length + ' SKIPPED' : 'COMPLETE',
+        chipStyle: v.skipped.length ? chipWarn : chipOk,
+        open, rot: open ? 'rotate(90deg)' : 'none',
+        hasNote: !!v.note, note: v.note,
+        items: itemsFor(v.iv).map((n) => {
+          const sk = v.skipped.includes(n);
+          return { name: n + (sk ? ' (skipped)' : ''), mark: sk ? '✕' : '✓', color: sk ? '#92400E' : '#111827',
+            dotStyle: 'width: 18px; height: 18px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #FFFFFF; background: ' + (sk ? '#B45309' : '#15803D') };
+        }),
+        toggle: () => this.setState({ open: open ? null : v.id })
+      };
+    });
+    const last = allSvc[0];
+    const logIv = this.state.logIv ?? nextIv;
+    const logItems = itemsFor(logIv).map((n) => {
+      const sk = !!this.state.skipped[n];
+      return { name: n, mark: sk ? '' : '✓', strike: sk ? 'line-through' : 'none', color: sk ? '#6B7280' : '#111827',
+        boxStyle: 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #FFFFFF; ' + (sk ? 'border: 2px solid #9CA3AF; background: #FFFFFF' : 'border: 0; background: #15803D'),
+        toggle: () => this.setState({ skipped: Object.assign({}, this.state.skipped, { [n]: !sk }) }) };
+    });
+    const logChips = [500, 1000, 2000].map((v) => ({
+      label: v.toLocaleString('en-US') + ' h',
+      style: logIv === v ? chipBase + 'border: 0; background: #1C1F23; color: #FFFFFF; font-weight: 700' : chipBase + 'border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-weight: 500',
+      pick: () => this.setState({ logIv: v, skipped: {} })
+    }));
+    const doneCount = logItems.filter((x) => x.mark).length;
+    const dueAt = last.hrs >= nextAt - 250 ? nextAt + 500 : nextAt;
+    const dueIv = [2000, 1000, 500].find((v) => dueAt % v === 0);
     const label = pick === 'all' ? 'ALL' : pick.toLocaleString('en-US') + ' H SERVICE';
     const n = 25;
     let s = 123;
@@ -820,19 +953,36 @@ class Component extends DCLogic {
         qr.push({ bg: d ? '#111827' : '#FFFFFF' });
       }
     }
-    const on = 'height: 40px; border: 0; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; color: #111827';
-    const off = 'height: 40px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: #4B5563';
-    const isFluids = this.state.tab === 'fluids';
+    const on = 'height: 40px; border: 0; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; color: #111827; padding: 0 2px';
+    const off = 'height: 40px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: #4B5563; padding: 0 2px';
+    const tab = this.state.tab;
     return {
-      qr, parts, fluidRows, chips, isFluids, isHistory: !isFluids,
+      qr, parts, fluidRows, chips, serviceRows, logItems, logChips,
+      isFluids: tab === 'fluids', isServices: tab === 'services', isHistory: tab === 'history',
+      fluidsTabStyle: tab === 'fluids' ? on : off,
+      servicesTabStyle: tab === 'services' ? on : off,
+      historyTabStyle: tab === 'history' ? on : off,
+      showFluids: () => this.setState({ tab: 'fluids' }),
+      showServices: () => this.setState({ tab: 'services' }),
+      showHistory: () => this.setState({ tab: 'history' }),
       partsHead: 'FILTERS & PARTS · ' + label,
       fluidsHead: 'FLUIDS · ' + label,
       nextTitle: 'Next: ' + nextIv.toLocaleString('en-US') + ' h service at ' + nextAt.toLocaleString('en-US') + ' hrs',
       nextSub: (nextAt - hours) + ' hrs to go · list below is for that service',
-      fluidsTabStyle: isFluids ? on : off,
-      historyTabStyle: isFluids ? off : on,
-      showFluids: () => this.setState({ tab: 'fluids' }),
-      showHistory: () => this.setState({ tab: 'history' })
+      lastTitle: last.iv.toLocaleString('en-US') + ' h service',
+      lastSub: last.date + ' · ' + last.hrs.toLocaleString('en-US') + ' hrs',
+      nextShort: dueIv.toLocaleString('en-US') + ' h service',
+      nextShortSub: 'At ' + dueAt.toLocaleString('en-US') + ' hrs · ' + (dueAt - hours) + ' to go',
+      logging: this.state.logging,
+      logCount: doneCount + ' of ' + logItems.length + ' done',
+      openLog: () => this.setState({ logging: true, logIv: null, skipped: {} }),
+      closeLog: () => this.setState({ logging: false }),
+      saveLog: () => {
+        const id = 'new' + Date.now();
+        const skipped = logItems.filter((x) => !x.mark).map((x) => x.name);
+        this.setState({ logging: false, tab: 'services', open: id,
+          added: [{ id, date: 'Today', hrs: hours, iv: logIv, by: '[Technician]', skipped, note: '' }].concat(this.state.added) });
+      }
     };
   }
 }
