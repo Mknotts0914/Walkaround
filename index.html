@@ -98,6 +98,65 @@ button{cursor:pointer}
     </a>
   </div>
 </div>
+</template><template id="t-Hours">
+
+<div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #F2F3F5; font-family: Inter, system-ui, sans-serif; color: #111827">
+  <div style="height: 64px; flex-shrink: 0; background: #1C1F23; display: flex; align-items: center; gap: 4px; padding: 0 8px">
+    <a href="#Profile" aria-label="Back to machine" style="width: 44px; height: 44px; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 18px; font-weight: 700; color: #FFFFFF">Start inspection</span>
+      <span style="font-size: 12px; color: #D1D5DB">Volvo EC220EL · Tag RW-000123</span>
+    </div>
+  </div>
+  <div style="height: 56px; flex-shrink: 0; box-sizing: border-box; background: #FFFFFF; border-bottom: 1px solid #E5E7EB; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 700">Hour meter</span><span style="color: #4B5563">Step 1 of 4</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+      <div style="height: 5px; border-radius: 3px; background: #FFC20E"></div>
+      <div style="height: 5px; border-radius: 3px; background: #E5E7EB"></div>
+      <div style="height: 5px; border-radius: 3px; background: #E5E7EB"></div>
+      <div style="height: 5px; border-radius: 3px; background: #E5E7EB"></div>
+    </div>
+  </div>
+  <div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+    <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="width: 22px; height: 22px; border-radius: 11px; background: #15803D; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+        <span style="font-size: 14px; font-weight: 700">Machine details filled in from the tag</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; font-size: 13px">
+        <div style="display: flex; flex-direction: column"><span style="font-size: 11px; font-weight: 700; color: #4B5563">CUSTOMER</span><span>[Customer]</span></div>
+        <div style="display: flex; flex-direction: column"><span style="font-size: 11px; font-weight: 700; color: #4B5563">MODEL</span><span>Volvo EC220EL</span></div>
+        <div style="display: flex; flex-direction: column"><span style="font-size: 11px; font-weight: 700; color: #4B5563">SERIAL</span><span>300123</span></div>
+        <div style="display: flex; flex-direction: column"><span style="font-size: 11px; font-weight: 700; color: #4B5563">CHECKLIST</span><span>Excavator</span></div>
+      </div>
+      <a href="#Machine" style="font-size: 13px; font-weight: 600; color: #374151">Something wrong? Edit details</a>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 700; color: #111827">Current hour meter reading
+      <input value="{{ typedVal }}" placeholder="{{ placeholder }}" inputmode="numeric" onInput="{{ setHrs }}" style="{{ inputStyle }}">
+    </label>
+    <span style="font-size: 13px; color: #4B5563; margin-top: -6px">{{ lastLine }}</span>
+    <sc-if value="{{ hasMsg }}" hint-placeholder-val="{{ false }}">
+      <div style="{{ msgStyle }}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>
+        <span style="font-size: 14px; line-height: 19px; font-weight: 600">{{ msg }}</span>
+      </div>
+    </sc-if>
+    <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px">
+      <div style="width: 56px; height: 44px; border-radius: 8px; border: 2px dashed #6B7280; display: flex; align-items: center; justify-content: center; color: #1C1F23; flex-shrink: 0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; font-weight: 700">Hour meter photo</span>
+        <span style="font-size: 12px; color: #4B5563">Taken with the general photos in the next step</span>
+      </div>
+    </div>
+  </div>
+  <div style="flex-shrink: 0; padding: 12px 16px 24px; background: #FFFFFF; border-top: 1px solid #E5E7EB">
+    <a href="#Photos" onClick="{{ next }}" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">{{ nextLabel }}</a>
+  </div>
+</div>
 </template><template id="t-Machine">
 
 <div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #F2F3F5; font-family: Inter, system-ui, sans-serif; color: #111827">
@@ -255,13 +314,20 @@ button{cursor:pointer}
       <div style="height: 5px; border-radius: 3px; background: #E5E7EB"></div>
     </div>
   </div>
-  <div style="flex-grow: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch">
+  <div style="flex-grow: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
     <div style="display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0">
-      <button style="height: 40px; flex-shrink: 0; border: 0; border-radius: 20px; background: #1C1F23; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; padding: 0 14px">Undercarriage 3/8</button>
+      <button style="height: 40px; flex-shrink: 0; border: 0; border-radius: 20px; background: #1C1F23; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; padding: 0 14px">Undercarriage</button>
       <button style="height: 40px; flex-shrink: 0; border: 1px solid #D1D5DB; border-radius: 20px; background: #FFFFFF; color: #374151; font: inherit; font-size: 14px; font-weight: 500; padding: 0 14px">Engine bay</button>
       <button style="height: 40px; flex-shrink: 0; border: 1px solid #D1D5DB; border-radius: 20px; background: #FFFFFF; color: #374151; font: inherit; font-size: 14px; font-weight: 500; padding: 0 14px">Hydraulics</button>
       <button style="height: 40px; flex-shrink: 0; border: 1px solid #D1D5DB; border-radius: 20px; background: #FFFFFF; color: #374151; font: inherit; font-size: 14px; font-weight: 500; padding: 0 14px">Boom &amp; bucket</button>
     </div>
+    <button onClick="{{ markRest }}" style="{{ restStyle }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left">
+        <span style="font-size: 14px; font-weight: 700">{{ restLabel }}</span>
+        <span style="font-size: 12px; font-weight: 500">{{ restSub }}</span>
+      </span>
+    </button>
     <sc-for list="{{ items }}" as="item" hint-placeholder-count="4">
       <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
         <div style="font-size: 16px; font-weight: 700; color: #111827">{{ item.name }}</div>
@@ -470,7 +536,7 @@ button{cursor:pointer}
       <span style="font-size: 14px; color: #4B5563">Excavator · S/N 300123 · [Customer]</span>
       <span style="font-size: 14px; color: #4B5563">Last inspected Dec 3 at 4,790 hrs · 4 reports</span>
     </div>
-    <a href="#Machine" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">Start inspection</a>
+    <a href="#Hours" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">Start inspection</a>
     <a href="#Profile" style="height: 52px; box-sizing: border-box; border-radius: 12px; border: 2px solid #1C1F23; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Fluids, filters &amp; history</a>
     <button style="height: 44px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: #374151; text-decoration: underline">No tag? Enter serial number</button>
   </div>
@@ -483,9 +549,12 @@ button{cursor:pointer}
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
     </a>
     <span style="font-size: 18px; font-weight: 700; color: #FFFFFF; flex-grow: 1">Machine</span>
-    <a href="#Label" style="height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 10px; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>
-      QR label
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #3A3F46; border-radius: 9px; padding: 3px; gap: 3px">
+      <button onClick="{{ viewTech }}" style="{{ techBtn }}">Tech</button>
+      <button onClick="{{ viewCustomer }}" style="{{ custBtn }}">Customer</button>
+    </div>
+    <a href="#Label" aria-label="Print QR label" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #FFFFFF">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>
     </a>
   </div>
   <div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch">
@@ -496,10 +565,9 @@ button{cursor:pointer}
         <span style="font-size: 14px; color: #4B5563">[Customer] · {{ hoursText }}</span>
         <span style="font-size: 12px; font-weight: 700; color: #1C1F23; background: #E1E4E8; border-radius: 6px; padding: 3px 7px; align-self: flex-start; margin-top: 2px">TAG RW-000123</span>
       </div>
-      <div style="padding: 4px; border: 1px solid #E5E7EB; border-radius: 4px; flex-shrink: 0">
-        <div style="display: grid; grid-template-columns: repeat(25, 3px); grid-auto-rows: 3px">
-          <sc-for list="{{ qr }}" as="c" hint-placeholder-count="625"><div style="background: {{ c.bg }}"></div></sc-for>
-        </div>
+      <div role="img" aria-label="Machine photo" style="width: 112px; height: 84px; flex-shrink: 0; border-radius: 10px; background: #E7EAEE; display: flex; align-items: center; justify-content: center; position: relative">
+        <svg width="96" height="64" viewBox="0 0 96 64" fill="none" stroke="#4B5563" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="46" width="52" height="12" rx="6"/><circle cx="17" cy="52" r="2.5"/><circle cx="55" cy="52" r="2.5"/><path d="M14 46V36h40v10"/><path d="M38 36V24h14v12"/><path d="M52 30L72 12l14 14"/><path d="M86 26l-6 18-12-4"/></svg>
+        <span style="position: absolute; bottom: 5px; right: 6px; font-size: 10.5px; font-weight: 700; color: #374151; background: rgba(255,255,255,0.85); border-radius: 4px; padding: 1px 5px">Photo</span>
       </div>
     </div>
     <div style="{{ dueBarStyle }}">
@@ -515,119 +583,157 @@ button{cursor:pointer}
       </div>
       <span style="font-size: 22px; font-weight: 700; color: {{ dueNumFg }}; flex-shrink: 0; text-align: right; line-height: 24px">{{ dueBig }}<br><span style="font-size: 11px; font-weight: 600">{{ dueBigLabel }}</span></span>
     </div>
-    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #E1E4E8; border-radius: 10px; padding: 4px; gap: 4px; flex-shrink: 0">
-      <button onClick="{{ showFluids }}" style="{{ fluidsTabStyle }}">Fluids &amp; filters</button>
-      <button onClick="{{ showServices }}" style="{{ servicesTabStyle }}">Services</button>
-      <button onClick="{{ showHistory }}" style="{{ historyTabStyle }}">Inspections</button>
-    </div>
-    <sc-if value="{{ isFluids }}" hint-placeholder-val="{{ true }}">
-      <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
-      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
-        <sc-for list="{{ chips }}" as="ch" hint-placeholder-count="4">
-          <button onClick="{{ ch.pick }}" style="{{ ch.style }}">{{ ch.label }}</button>
-        </sc-for>
+    <sc-if value="{{ isTech }}" hint-placeholder-val="{{ true }}">
+    <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #E1E4E8; border-radius: 10px; padding: 4px; gap: 4px; flex-shrink: 0">
+        <button onClick="{{ showFluids }}" style="{{ fluidsTabStyle }}">Fluids &amp; filters</button>
+        <button onClick="{{ showServices }}" style="{{ servicesTabStyle }}">Services</button>
+        <button onClick="{{ showHistory }}" style="{{ historyTabStyle }}">Inspections</button>
       </div>
-      <div style="flex-grow: 1; min-height: 0; overflow-y: auto; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px 6px">
-        <div style="height: 30px; display: flex; align-items: flex-end; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ partsHead }}</span><span>QTY · EVERY</span></div>
-        <sc-for list="{{ parts }}" as="f" hint-placeholder-count="8">
-          <div style="min-height: 46px; padding: 5px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #F0F1F3">
-            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
-              <span style="font-size: 14px; font-weight: 600">{{ f.name }}</span>
-              <span style="font-size: 12px; color: #4B5563">{{ f.sub }}</span>
-            </div>
-            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0">
-              <span style="font-size: 14px; font-weight: 700">{{ f.qty }}</span>
-              <span style="font-size: 11px; color: #4B5563">{{ f.every }}</span>
-            </div>
-          </div>
-        </sc-for>
-        <div style="height: 32px; display: flex; align-items: flex-end; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ fluidsHead }}</span><span>QTY · EVERY</span></div>
-        <sc-for list="{{ fluidRows }}" as="f" hint-placeholder-count="3">
-          <div style="min-height: 46px; padding: 5px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #F0F1F3">
-            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
-              <span style="font-size: 14px; font-weight: 600">{{ f.name }}</span>
-              <span style="font-size: 12px; color: #4B5563">{{ f.sub }}</span>
-            </div>
-            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0">
-              <span style="font-size: 14px; font-weight: 700">{{ f.qty }}</span>
-              <span style="font-size: 11px; color: #4B5563">{{ f.every }}</span>
-            </div>
-          </div>
-        </sc-for>
-        <div style="font-size: 11px; color: #6B7280; padding-top: 8px">From Volvo maintenance plan, printed Oct 23, 2025. High dust, 50% hammer use.</div>
-      </div>
-      </div>
-    </sc-if>
-    <sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
-      <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
-        <button onClick="{{ openLog }}" style="height: 48px; flex-shrink: 0; border: 2px solid #1C1F23; border-radius: 12px; background: #1C1F23; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC20E" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          Log completed service
-        </button>
-        <div style="flex-grow: 1; min-height: 0; overflow-y: auto; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px">
-          <sc-for list="{{ serviceRows }}" as="sv" hint-placeholder-count="4">
-            <div style="border-bottom: 1px solid #F0F1F3">
-              <button onClick="{{ sv.toggle }}" style="width: 100%; min-height: 64px; border: 0; background: transparent; font: inherit; text-align: left; padding: 10px 12px; display: flex; align-items: center; gap: 10px; color: #111827">
-                <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
-                  <span style="font-size: 15px; font-weight: 700">{{ sv.title }}</span>
-                  <span style="font-size: 12px; color: #4B5563">{{ sv.sub }}</span>
-                </div>
-                <span style="{{ sv.chipStyle }}">{{ sv.chip }}</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; transform: {{ sv.rot }}"><path d="M9 6l6 6-6 6"/></svg>
-              </button>
-              <sc-if value="{{ sv.open }}" hint-placeholder-val="{{ false }}">
-                <div style="padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px">
-                  <sc-for list="{{ sv.items }}" as="it" hint-placeholder-count="5">
-                    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px">
-                      <span style="{{ it.dotStyle }}">{{ it.mark }}</span>
-                      <span style="color: {{ it.color }}">{{ it.name }}</span>
-                    </div>
-                  </sc-for>
-                  <sc-if value="{{ sv.hasNote }}" hint-placeholder-val="{{ false }}">
-                    <div style="margin-top: 4px; background: #F2F3F5; border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 18px; color: #374151">{{ sv.note }}</div>
-                  </sc-if>
-                </div>
-              </sc-if>
-            </div>
+      <sc-if value="{{ isFluids }}" hint-placeholder-val="{{ true }}">
+        <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
+          <sc-for list="{{ chips }}" as="ch" hint-placeholder-count="4">
+            <button onClick="{{ ch.pick }}" style="{{ ch.style }}">{{ ch.label }}</button>
           </sc-for>
         </div>
-        <button onClick="{{ resetDemo }}" style="height: 36px; flex-shrink: 0; border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #4B5563; text-decoration: underline">Reset demo data</button>
-      </div>
+        <div style="flex-grow: 1; min-height: 0; overflow-y: auto; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px 6px">
+          <div style="height: 30px; display: flex; align-items: flex-end; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ partsHead }}</span><span>QTY · EVERY</span></div>
+          <sc-for list="{{ parts }}" as="f" hint-placeholder-count="8">
+            <div style="min-height: 46px; padding: 5px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #F0F1F3">
+              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-size: 14px; font-weight: 600">{{ f.name }}</span>
+                <span style="font-size: 12px; color: #4B5563">{{ f.sub }}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0">
+                <span style="font-size: 14px; font-weight: 700">{{ f.qty }}</span>
+                <span style="font-size: 11px; color: #4B5563">{{ f.every }}</span>
+              </div>
+            </div>
+          </sc-for>
+          <div style="height: 32px; display: flex; align-items: flex-end; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ fluidsHead }}</span><span>QTY · EVERY</span></div>
+          <sc-for list="{{ fluidRows }}" as="f" hint-placeholder-count="3">
+            <div style="min-height: 46px; padding: 5px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #F0F1F3">
+              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-size: 14px; font-weight: 600">{{ f.name }}</span>
+                <span style="font-size: 12px; color: #4B5563">{{ f.sub }}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0">
+                <span style="font-size: 14px; font-weight: 700">{{ f.qty }}</span>
+                <span style="font-size: 11px; color: #4B5563">{{ f.every }}</span>
+              </div>
+            </div>
+          </sc-for>
+          <div style="font-size: 11px; color: #6B7280; padding-top: 8px">From Volvo maintenance plan, printed Oct 23, 2025. High dust, 50% hammer use.</div>
+        </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
+        <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+          <button onClick="{{ openLog }}" style="height: 48px; flex-shrink: 0; border: 2px solid #1C1F23; border-radius: 12px; background: #1C1F23; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC20E" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Log completed service
+          </button>
+          <div style="flex-grow: 1; min-height: 0; overflow-y: auto; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px">
+            <sc-for list="{{ serviceRows }}" as="sv" hint-placeholder-count="4">
+              <div style="border-bottom: 1px solid #F0F1F3">
+                <button onClick="{{ sv.toggle }}" style="width: 100%; min-height: 64px; border: 0; background: transparent; font: inherit; text-align: left; padding: 10px 12px; display: flex; align-items: center; gap: 10px; color: #111827">
+                  <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                    <span style="font-size: 15px; font-weight: 700">{{ sv.title }}</span>
+                    <span style="font-size: 12px; color: #4B5563">{{ sv.sub }}</span>
+                  </div>
+                  <span style="{{ sv.chipStyle }}">{{ sv.chip }}</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; transform: {{ sv.rot }}"><path d="M9 6l6 6-6 6"/></svg>
+                </button>
+                <sc-if value="{{ sv.open }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px">
+                    <sc-for list="{{ sv.items }}" as="it" hint-placeholder-count="5">
+                      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px">
+                        <span style="{{ it.dotStyle }}">{{ it.mark }}</span>
+                        <span style="color: {{ it.color }}">{{ it.name }}</span>
+                      </div>
+                    </sc-for>
+                    <sc-if value="{{ sv.hasNote }}" hint-placeholder-val="{{ false }}">
+                      <div style="margin-top: 4px; background: #F2F3F5; border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 18px; color: #374151">{{ sv.note }}</div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <button onClick="{{ resetDemo }}" style="height: 36px; flex-shrink: 0; border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #4B5563; text-decoration: underline">Reset demo data</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; display: flex; flex-direction: column">
+          <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3; text-decoration: none">
+            <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Dec 7, 2026 · 4,812 hrs</span>
+              <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B91C1C; border-radius: 5px; padding: 2px 6px">2 REPAIR</span><span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 5px; padding: 2px 6px">3 MONITOR</span></div></div>
+            <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
+          </a>
+          <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3; text-decoration: none">
+            <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Dec 3, 2026 · 4,790 hrs</span>
+              <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B91C1C; border-radius: 5px; padding: 2px 6px">1 REPAIR</span><span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 5px; padding: 2px 6px">4 MONITOR</span></div></div>
+            <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
+          </a>
+          <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3; text-decoration: none">
+            <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Sep 15, 2026 · 4,420 hrs</span>
+              <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 5px; padding: 2px 6px">2 MONITOR</span></div></div>
+            <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
+          </a>
+          <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; text-decoration: none">
+            <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Jun 2, 2026 · 4,010 hrs</span>
+              <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #15803D; border-radius: 5px; padding: 2px 6px">ALL OK</span></div></div>
+            <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
+          </a>
+        </div>
+        <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563; margin-top: 2px">GETTING WORSE</div>
+        <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Sprocket teeth</span><span style="color: #374151">Monitor (Sep) → <b style="color: #B91C1C">Repair</b></span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Track rollers</span><span style="color: #374151">OK (Jun) → <b style="color: #92400E">Monitor</b></span></div>
+        </div>
+      </sc-if>
+    </div>
     </sc-if>
-    <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
-      <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; display: flex; flex-direction: column">
-        <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3; text-decoration: none">
-          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Dec 7, 2026 · 4,812 hrs</span>
-            <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B91C1C; border-radius: 5px; padding: 2px 6px">2 REPAIR</span><span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 5px; padding: 2px 6px">3 MONITOR</span></div></div>
-          <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
-        </a>
-        <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3; text-decoration: none">
-          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Dec 3, 2026 · 4,790 hrs</span>
-            <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B91C1C; border-radius: 5px; padding: 2px 6px">1 REPAIR</span><span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 5px; padding: 2px 6px">4 MONITOR</span></div></div>
-          <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
-        </a>
-        <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3; text-decoration: none">
-          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Sep 15, 2026 · 4,420 hrs</span>
-            <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 5px; padding: 2px 6px">2 MONITOR</span></div></div>
-          <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
-        </a>
-        <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; text-decoration: none">
-          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Jun 2, 2026 · 4,010 hrs</span>
-            <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #15803D; border-radius: 5px; padding: 2px 6px">ALL OK</span></div></div>
-          <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
-        </a>
-      </div>
-      <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563; margin-top: 2px">GETTING WORSE</div>
-      <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
-        <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Sprocket teeth</span><span style="color: #374151">Monitor (Sep) → <b style="color: #B91C1C">Repair</b></span></div>
-        <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Track rollers</span><span style="color: #374151">OK (Jun) → <b style="color: #92400E">Monitor</b></span></div>
+    <sc-if value="{{ isCustomer }}" hint-placeholder-val="{{ false }}">
+      <div style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px">
+        <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="font-size: 17px; font-weight: 700">Machine health</span>
+            <span style="font-size: 12px; color: #4B5563">Inspected Dec 7, 2026</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+            <div style="border-radius: 8px; background: #B91C1C; color: #FFFFFF; padding: 6px 8px; display: flex; flex-direction: column"><span style="font-size: 20px; font-weight: 700; line-height: 24px">2</span><span style="font-size: 12px; font-weight: 600">Fix soon</span></div>
+            <div style="border-radius: 8px; background: #FCD34D; color: #1C1F23; padding: 6px 8px; display: flex; flex-direction: column"><span style="font-size: 20px; font-weight: 700; line-height: 24px">3</span><span style="font-size: 12px; font-weight: 600">Keep an eye on</span></div>
+            <div style="border-radius: 8px; background: #15803D; color: #FFFFFF; padding: 6px 8px; display: flex; flex-direction: column"><span style="font-size: 20px; font-weight: 700; line-height: 24px">34</span><span style="font-size: 12px; font-weight: 600">Good</span></div>
+          </div>
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: #B91C1C">FIX SOON</span>
+          <div style="display: flex; gap: 10px; align-items: center"><div style="width: 44px; height: 34px; border-radius: 6px; background: #4B5563; flex-shrink: 0"></div><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 600">Sprocket teeth</span><span style="font-size: 12px; color: #4B5563">Worn and hooked. Replace along with the track chains.</span></div></div>
+          <div style="display: flex; gap: 10px; align-items: center"><div style="width: 44px; height: 34px; border-radius: 6px; background: #4B5563; flex-shrink: 0"></div><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 600">Boom cylinder seal</span><span style="font-size: 12px; color: #4B5563">Leaking oil onto the boom. Needs resealing.</span></div></div>
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: #92400E">KEEP AN EYE ON</span>
+          <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #374151">
+            <span><b style="color: #111827">Track rollers</b> · small oil seep on one roller</span>
+            <span><b style="color: #111827">Bucket teeth</b> · about 60% worn</span>
+            <span><b style="color: #111827">Cab door seal</b> · torn at the lower corner</span>
+          </div>
+          <button onClick="{{ askQuote }}" style="{{ quoteStyle }}">{{ quoteLabel }}</button>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 17px; font-weight: 700">Your next service</span>
+          <span style="font-size: 14px; color: #374151">{{ custServiceLine }}</span>
+          <span style="font-size: 13px; color: #4B5563">{{ custKitLine }}</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px">
+            <button onClick="{{ orderKit }}" style="{{ kitStyle }}">{{ kitLabel }}</button>
+            <button onClick="{{ askService }}" style="{{ svcStyle }}">{{ svcLabel }}</button>
+          </div>
+        </div>
       </div>
     </sc-if>
   </div>
   <div style="flex-shrink: 0; padding: 12px 16px 24px; background: #FFFFFF; border-top: 1px solid #E5E7EB">
-    <a href="#Machine" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 700">
+    <a href="#Hours" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 700">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2zM9 13l2 2 4-4"/></svg>
-      Start inspection
+      {{ startLabel }}
     </a>
   </div>
   <sc-if value="{{ logging }}" hint-placeholder-val="{{ false }}">
@@ -653,13 +759,17 @@ button{cursor:pointer}
               <input value="[Technician]" onInput="{{ setLogBy }}" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; min-width: 0">
             </label>
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>DONE? UNCHECK ANYTHING SKIPPED</span><span>{{ logCount }}</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>WAS EACH ITEM DONE?</span><span>{{ logCount }}</span></div>
           <div style="display: flex; flex-direction: column; border: 1px solid #E5E7EB; border-radius: 12px">
             <sc-for list="{{ logItems }}" as="it" hint-placeholder-count="8">
-              <button onClick="{{ it.toggle }}" style="min-height: 44px; border: 0; border-bottom: 1px solid #F0F1F3; background: transparent; font: inherit; text-align: left; padding: 6px 12px; display: flex; align-items: center; gap: 10px; color: #111827">
-                <span style="{{ it.boxStyle }}">{{ it.mark }}</span>
-                <span style="font-size: 14px; font-weight: 500; text-decoration: {{ it.strike }}; color: {{ it.color }}">{{ it.name }}</span>
-              </button>
+              <div style="{{ it.rowStyle }}">
+                <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 14px; font-weight: 600; color: #111827">{{ it.name }}</span>
+                  <span style="font-size: 11px; font-weight: 600; color: {{ it.hintColor }}">{{ it.hint }}</span>
+                </div>
+                <button onClick="{{ it.yes }}" aria-label="{{ it.yesLabel }}" style="{{ it.yesStyle }}">Yes</button>
+                <button onClick="{{ it.no }}" aria-label="{{ it.noLabel }}" style="{{ it.noStyle }}">No</button>
+              </div>
             </sc-for>
           </div>
           <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Notes
@@ -667,7 +777,7 @@ button{cursor:pointer}
           </label>
         </div>
         <div style="padding: 12px 16px 24px; border-top: 1px solid #E5E7EB">
-          <button onClick="{{ saveLog }}" style="width: 100%; height: 56px; border: 0; border-radius: 12px; background: #FFC20E; color: #1C1F23; font: inherit; font-size: 18px; font-weight: 700">Save service</button>
+          <button onClick="{{ saveLog }}" style="{{ saveStyle }}">{{ saveLabel }}</button>
         </div>
       </div>
     </div>
@@ -700,6 +810,59 @@ SCREENS.Main = (function(){
 class Component extends DCLogic {
   renderVals() {
     return {};
+  }
+}
+
+ return Component; })();
+SCREENS.Hours = (function(){ 
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { msg: null, level: null, confirmJump: null };
+  }
+  store(patch) {
+    const KEY = 'walkaround:RW-000123';
+    let cur = {};
+    try { cur = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { cur = {}; }
+    if (patch) { cur = Object.assign(cur, patch); try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {} }
+    return cur;
+  }
+  renderVals() {
+    const saved = this.store();
+    const added = saved.added || [];
+    const last = Math.max(4812, saved.hours || 0, added.length ? added[0].hrs : 0);
+    const fmt = (n) => n.toLocaleString('en-US');
+    const lvl = this.state.level;
+    const msgStyle = 'display: flex; gap: 10px; align-items: flex-start; border-radius: 10px; padding: 10px 12px; ' +
+      (lvl === 'error' ? 'background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5' : 'background: #FFFBEB; color: #92400E; border: 1px solid #FCD34D');
+    return {
+      typedVal: this.typed ?? '',
+      placeholder: 'e.g. ' + fmt(last + 40),
+      lastLine: 'Last recorded: ' + fmt(last) + ' hrs',
+      inputStyle: 'height: 64px; box-sizing: border-box; border-radius: 12px; padding: 0 16px; font: inherit; font-size: 30px; font-weight: 700; color: #111827; background: #FFFFFF; ' + (lvl === 'error' ? 'border: 2px solid #B91C1C' : lvl === 'warn' ? 'border: 2px solid #D97706' : 'border: 2px solid #9CA3AF'),
+      hasMsg: !!this.state.msg, msg: this.state.msg, msgStyle,
+      nextLabel: this.state.confirmJump ? 'Reading is correct, continue' : 'Next: General photos',
+      setHrs: (e) => { this.typed = e.target.value; },
+      next: (e) => {
+        const n = parseInt(String(this.typed ?? '').replace(/[^0-9]/g, ''), 10);
+        if (!Number.isFinite(n) || n <= 0) {
+          e.preventDefault();
+          this.setState({ msg: 'Enter the hour meter reading to continue.', level: 'error', confirmJump: null });
+          return;
+        }
+        if (n < last) {
+          e.preventDefault();
+          this.setState({ msg: fmt(n) + ' is lower than the last recorded ' + fmt(last) + ' hrs. Check the reading.', level: 'error', confirmJump: null });
+          return;
+        }
+        if (n - last > 500 && this.state.confirmJump !== n) {
+          e.preventDefault();
+          this.setState({ msg: fmt(n - last) + ' hrs since the last reading is more than usual. Check it, then tap again to confirm.', level: 'warn', confirmJump: n });
+          return;
+        }
+        this.store({ hours: Math.max(saved.hours || 0, n) });
+      }
+    };
   }
 }
 
@@ -739,14 +902,15 @@ SCREENS.Checklist = (function(){
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { statuses: { chains: 'ok', rollers: 'monitor', sprocket: 'repair', idler: null } };
+    this.state = { statuses: { chains: 'ok', rollers: 'monitor', sprocket: 'repair', idler: null, sprocketWear: null }, sectionPhoto: false };
   }
   renderVals() {
     const ITEMS = [
       { id: 'chains', name: 'Track chains & pins', note: '', photos: 0 },
       { id: 'rollers', name: 'Track rollers', note: 'Light oil seep at #3 bottom roller, left side', photos: 1 },
       { id: 'sprocket', name: 'Sprocket teeth', note: 'Teeth hooked. Replace with chains.', photos: 2 },
-      { id: 'idler', name: 'Front idlers & recoil springs', note: '', photos: 0 }
+      { id: 'idler', name: 'Front idlers & recoil springs', note: '', photos: 0 },
+      { id: 'sprocketWear', name: 'Track shoes & grousers', note: '', photos: 0 }
     ];
     const OPTS = [
       { key: 'ok', label: 'OK', bg: '#15803D', fg: '#FFFFFF' },
@@ -777,7 +941,22 @@ class Component extends DCLogic {
       };
     });
     const done = Object.values(st).filter(Boolean).length;
-    return { items, doneText: 'Undercarriage · ' + done + ' of 8 done' };
+    const unrated = ITEMS.filter((it) => !st[it.id]).map((it) => it.id);
+    const photo = this.state.sectionPhoto;
+    const restStyle = 'min-height: 52px; flex-shrink: 0; border-radius: 12px; font: inherit; padding: 6px 14px; display: flex; align-items: center; gap: 10px; ' +
+      (unrated.length ? 'border: 2px solid #1C1F23; background: #FFFFFF; color: #1C1F23' : 'border: 1px solid #A7F3D0; background: #ECFDF5; color: #065F46');
+    return {
+      items, doneText: 'Undercarriage · ' + done + ' of ' + ITEMS.length + ' rated',
+      restStyle,
+      restLabel: unrated.length ? 'Section photo, then mark ' + unrated.length + ' unrated OK' : (photo ? 'Section photo attached' : 'All items rated'),
+      restSub: unrated.length ? 'Rate anything with a problem first' : 'Every item in this section has a rating',
+      markRest: () => {
+        if (!unrated.length) return;
+        const next = Object.assign({}, st);
+        unrated.forEach((id) => { next[id] = 'ok'; });
+        this.setState({ statuses: next, sectionPhoto: true });
+      }
+    };
   }
 }
 
@@ -853,7 +1032,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     const st = this.store();
-    this.state = { tab: 'fluids', open: null, logging: false, logIv: null, skipped: {}, added: st.added || [] };
+    this.state = { view: 'tech', sent: {}, tab: 'fluids', open: null, logging: false, logIv: null, answers: {}, showMissing: false, added: st.added || [] };
   }
   store(patch) {
     const KEY = 'walkaround:RW-000123';
@@ -947,18 +1126,30 @@ class Component extends DCLogic {
       };
     });
     const logIv = this.state.logIv ?? nextIv;
+    const answers = this.state.answers || {};
+    const missing = this.state.showMissing;
+    const ynBase = 'width: 56px; height: 40px; flex-shrink: 0; border-radius: 8px; font: inherit; font-size: 14px; padding: 0; ';
     const logItems = itemsFor(logIv).map((n) => {
-      const sk = !!this.state.skipped[n];
-      return { name: n, mark: sk ? '' : '✓', strike: sk ? 'line-through' : 'none', color: sk ? '#6B7280' : '#111827',
-        boxStyle: 'width: 24px; height: 24px; box-sizing: border-box; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #FFFFFF; ' + (sk ? 'border: 2px solid #9CA3AF; background: #FFFFFF' : 'border: 0; background: #15803D'),
-        toggle: () => this.setState({ skipped: Object.assign({}, this.state.skipped, { [n]: !sk }) }) };
+      const a = answers[n];
+      const flag = missing && !a;
+      return { name: n,
+        hint: a === 'yes' ? 'Done' : a === 'no' ? 'Not done, will show as skipped' : flag ? 'Answer required' : 'Not answered',
+        hintColor: a === 'yes' ? '#15803D' : a === 'no' ? '#92400E' : flag ? '#B91C1C' : '#6B7280',
+        rowStyle: 'min-height: 56px; padding: 6px 10px 6px 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #F0F1F3; ' + (flag ? 'background: #FEF2F2; box-shadow: inset 4px 0 0 #B91C1C' : 'background: transparent'),
+        yesStyle: ynBase + (a === 'yes' ? 'border: 0; background: #15803D; color: #FFFFFF; font-weight: 700' : 'border: 1px solid #9CA3AF; background: #FFFFFF; color: #111827; font-weight: 600'),
+        noStyle: ynBase + (a === 'no' ? 'border: 0; background: #B45309; color: #FFFFFF; font-weight: 700' : 'border: 1px solid #9CA3AF; background: #FFFFFF; color: #111827; font-weight: 600'),
+        yesLabel: n + ': yes, done', noLabel: n + ': no, not done',
+        answered: !!a, skipped: a === 'no',
+        yes: () => this.setState({ answers: Object.assign({}, answers, { [n]: 'yes' }) }),
+        no: () => this.setState({ answers: Object.assign({}, answers, { [n]: 'no' }) }) };
     });
     const logChips = [500, 1000, 2000].map((v) => ({
       label: v.toLocaleString('en-US') + ' h',
       style: logIv === v ? chipBase + 'border: 0; background: #1C1F23; color: #FFFFFF; font-weight: 700' : chipBase + 'border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-weight: 500',
-      pick: () => this.setState({ logIv: v, skipped: {} })
+      pick: () => this.setState({ logIv: v, answers: {}, showMissing: false })
     }));
-    const doneCount = logItems.filter((x) => x.mark).length;
+    const answeredCount = logItems.filter((x) => x.answered).length;
+    const leftCount = logItems.length - answeredCount;
     const label = pick === 'all' ? 'ALL' : pick.toLocaleString('en-US') + ' H SERVICE';
     const n = 25;
     let s = 123;
@@ -986,6 +1177,23 @@ class Component extends DCLogic {
     const tab = this.state.tab;
     return {
       hoursText: fmtH(hours) + ' hrs',
+      isTech: this.state.view === 'tech', isCustomer: this.state.view === 'customer',
+      techBtn: 'height: 32px; border: 0; border-radius: 7px; font: inherit; font-size: 13px; padding: 0 10px; ' + (this.state.view === 'tech' ? 'background: #FFC20E; color: #1C1F23; font-weight: 700' : 'background: transparent; color: #E5E7EB; font-weight: 500'),
+      custBtn: 'height: 32px; border: 0; border-radius: 7px; font: inherit; font-size: 13px; padding: 0 10px; ' + (this.state.view === 'customer' ? 'background: #FFC20E; color: #1C1F23; font-weight: 700' : 'background: transparent; color: #E5E7EB; font-weight: 500'),
+      viewTech: () => this.setState({ view: 'tech' }),
+      viewCustomer: () => this.setState({ view: 'customer' }),
+      startLabel: this.state.view === 'customer' ? 'Start operator walkaround' : 'Start inspection',
+      custServiceLine: fmtH(nextIv) + ' h service, due at ' + fmtH(nextAt) + ' hrs (' + dueText.toLowerCase() + ')',
+      custKitLine: 'Includes ' + PARTS.filter((x) => nextSlot % x.iv === 0).length + ' filters and parts, and ' + FLUIDS.filter((x) => nextSlot % x.iv === 0).length + ' fluid services.',
+      quoteLabel: this.state.sent.quote ? 'Quote requested. The service team will follow up.' : 'Request a quote for these repairs',
+      quoteStyle: 'min-height: 48px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; padding: 8px 12px; margin-top: 4px; ' + (this.state.sent.quote ? 'border: 1px solid #A7F3D0; background: #ECFDF5; color: #065F46' : 'border: 0; background: #1C1F23; color: #FFFFFF'),
+      kitLabel: this.state.sent.kit ? 'Kit ordered' : 'Order service kit',
+      kitStyle: 'min-height: 48px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; padding: 6px 8px; ' + (this.state.sent.kit ? 'border: 1px solid #A7F3D0; background: #ECFDF5; color: #065F46' : 'border: 2px solid #1C1F23; background: #FFFFFF; color: #1C1F23'),
+      svcLabel: this.state.sent.svc ? 'Service requested' : 'Request service',
+      svcStyle: 'min-height: 48px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; padding: 6px 8px; ' + (this.state.sent.svc ? 'border: 1px solid #A7F3D0; background: #ECFDF5; color: #065F46' : 'border: 0; background: #FFC20E; color: #1C1F23'),
+      askQuote: () => this.setState({ sent: Object.assign({}, this.state.sent, { quote: true }) }),
+      orderKit: () => this.setState({ sent: Object.assign({}, this.state.sent, { kit: true }) }),
+      askService: () => this.setState({ sent: Object.assign({}, this.state.sent, { svc: true }) }),
       hoursNum: fmtH(hours),
       dueBarStyle: 'flex-shrink: 0; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; ' + ({
         green: 'background: #15803D; border: 3px solid #15803D',
@@ -1003,7 +1211,7 @@ class Component extends DCLogic {
       dueSub: 'Due at ' + fmtH(nextAt) + ' hrs · last at ' + fmtH(last.hrs) + ' hrs',
       dueBig: fmtH(Math.abs(toGo)),
       dueBigLabel: toGo < 0 ? 'HRS OVER' : 'HRS TO GO',
-      resetDemo: () => { this.store(null); this.setState({ added: [], open: null, skipped: {} }); },
+      resetDemo: () => { this.store(null); this.setState({ added: [], open: null, answers: {}, showMissing: false }); },
       qr, parts, fluidRows, chips, serviceRows, logItems, logChips,
       isFluids: tab === 'fluids', isServices: tab === 'services', isHistory: tab === 'history',
       fluidsTabStyle: tab === 'fluids' ? on : off,
@@ -1021,14 +1229,17 @@ class Component extends DCLogic {
       nextShort: fmtH(nextIv) + ' h service',
       nextShortSub: 'At ' + fmtH(nextAt) + ' hrs · ' + dueText.replace(' hrs to go', ' to go'),
       logging: this.state.logging,
-      logCount: doneCount + ' of ' + logItems.length + ' done',
+      logCount: answeredCount + ' of ' + logItems.length + ' answered',
+      saveLabel: leftCount ? 'Answer all items (' + leftCount + ' left)' : 'Save service',
+      saveStyle: 'width: 100%; height: 56px; border: 0; border-radius: 12px; font: inherit; font-size: 18px; font-weight: 700; ' + (leftCount ? 'background: #E5E7EB; color: #374151' : 'background: #FFC20E; color: #1C1F23'),
       setLogHrs: (e) => { this.logHrs = e.target.value; },
       setLogBy: (e) => { this.logBy = e.target.value; },
-      openLog: () => { this.logHrs = null; this.logBy = null; this.setState({ logging: true, logIv: null, skipped: {} }); },
+      openLog: () => { this.logHrs = null; this.logBy = null; this.setState({ logging: true, logIv: null, answers: {}, showMissing: false }); },
       closeLog: () => this.setState({ logging: false }),
       saveLog: () => {
+        if (leftCount) { this.setState({ showMissing: true }); return; }
         const id = 'new' + Date.now();
-        const skipped = logItems.filter((x) => !x.mark).map((x) => x.name);
+        const skipped = logItems.filter((x) => x.skipped).map((x) => x.name);
         const typed = parseInt(String(this.logHrs ?? '').replace(/[^0-9]/g, ''), 10);
         const hrs = Number.isFinite(typed) && typed > 0 ? typed : hours;
         const added = [{ id, date: 'Today', hrs, slot: nextSlot, iv: logIv, by: (this.logBy || '[Technician]'), skipped, note: '' }].concat(this.state.added);
@@ -1069,7 +1280,7 @@ class Component extends DCLogic {
 }
 
  return Component; })();
-const PHONE = ['Checklist', 'Machine', 'Main', 'Photos', 'Profile', 'Review', 'Scan'];
+const PHONE = ['Checklist', 'Hours', 'Machine', 'Main', 'Photos', 'Profile', 'Review', 'Scan'];
 const DOCS = { Report: [612, 'PDF report'], Label: [576, 'QR label (4 × 2 in)'] };
 const inst = {};
 const look = (p, sc) => { p = p.trim(); if (p === 'true') return true; if (p === 'false') return false;
