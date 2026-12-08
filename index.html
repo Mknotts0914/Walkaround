@@ -150,7 +150,7 @@ button{cursor:pointer}
     </div>
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
       <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #374151">Hour meter
-        <input value="4,812" style="height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; background: #FFFFFF; min-width: 0">
+        <input value="{{ hoursVal }}" inputmode="numeric" onInput="{{ setHrs }}" style="height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; background: #FFFFFF; min-width: 0">
       </label>
       <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #374151">Location
         <input value="Job site or GPS" style="height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #6B7280; background: #FFFFFF; min-width: 0">
@@ -167,7 +167,7 @@ button{cursor:pointer}
     </div>
   </div>
   <div style="flex-shrink: 0; padding: 12px 16px 24px; background: #FFFFFF; border-top: 1px solid #E5E7EB">
-    <a href="#Photos" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">Next: General photos</a>
+    <a href="#Photos" onClick="{{ saveHrs }}" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">Next: General photos</a>
   </div>
 </div>
 </template><template id="t-Photos">
@@ -501,6 +501,14 @@ button{cursor:pointer}
         </div>
       </div>
     </div>
+    <div style="{{ dueBarStyle }}">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{ dueIcon }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+        <span style="font-size: 15px; font-weight: 700; color: {{ dueFg }}">{{ dueHead }}</span>
+        <span style="font-size: 12px; color: {{ dueSubFg }}">{{ dueSub }}</span>
+      </div>
+      <span style="font-size: 22px; font-weight: 700; color: {{ dueFg }}; flex-shrink: 0; text-align: right; line-height: 24px">{{ dueBig }}<br><span style="font-size: 11px; font-weight: 600">{{ dueBigLabel }}</span></span>
+    </div>
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #E1E4E8; border-radius: 10px; padding: 4px; gap: 4px; flex-shrink: 0">
       <button onClick="{{ showFluids }}" style="{{ fluidsTabStyle }}">Fluids &amp; filters</button>
       <button onClick="{{ showServices }}" style="{{ servicesTabStyle }}">Services</button>
@@ -508,13 +516,6 @@ button{cursor:pointer}
     </div>
     <sc-if value="{{ isFluids }}" hint-placeholder-val="{{ true }}">
       <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
-      <div style="background: #1C1F23; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFC20E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <div style="display: flex; flex-direction: column; gap: 2px">
-          <span style="font-size: 15px; font-weight: 700; color: #FFFFFF">{{ nextTitle }}</span>
-          <span style="font-size: 12px; color: #D1D5DB">{{ nextSub }}</span>
-        </div>
-      </div>
       <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
         <sc-for list="{{ chips }}" as="ch" hint-placeholder-count="4">
           <button onClick="{{ ch.pick }}" style="{{ ch.style }}">{{ ch.label }}</button>
@@ -553,18 +554,6 @@ button{cursor:pointer}
     </sc-if>
     <sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
       <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex-shrink: 0">
-          <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
-            <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: #4B5563">LAST SERVICE</span>
-            <span style="font-size: 15px; font-weight: 700">{{ lastTitle }}</span>
-            <span style="font-size: 12px; color: #4B5563">{{ lastSub }}</span>
-          </div>
-          <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
-            <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: #4B5563">NEXT DUE</span>
-            <span style="font-size: 15px; font-weight: 700">{{ nextShort }}</span>
-            <span style="font-size: 12px; color: #4B5563">{{ nextShortSub }}</span>
-          </div>
-        </div>
         <button onClick="{{ openLog }}" style="height: 48px; flex-shrink: 0; border: 2px solid #1C1F23; border-radius: 12px; background: #1C1F23; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC20E" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           Log completed service
@@ -596,6 +585,7 @@ button{cursor:pointer}
             </div>
           </sc-for>
         </div>
+        <button onClick="{{ resetDemo }}" style="height: 36px; flex-shrink: 0; border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #4B5563; text-decoration: underline">Reset demo data</button>
       </div>
     </sc-if>
     <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
@@ -651,7 +641,7 @@ button{cursor:pointer}
           </div>
           <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Hour meter
-              <input value="4,812" inputmode="numeric" onInput="{{ setLogHrs }}" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; min-width: 0">
+              <input value="{{ hoursNum }}" inputmode="numeric" onInput="{{ setLogHrs }}" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; min-width: 0">
             </label>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Technician
               <input value="[Technician]" onInput="{{ setLogBy }}" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; min-width: 0">
@@ -710,8 +700,23 @@ class Component extends DCLogic {
  return Component; })();
 SCREENS.Machine = (function(){ 
 class Component extends DCLogic {
+  store(patch) {
+    const KEY = 'walkaround:RW-000123';
+    let cur = {};
+    try { cur = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { cur = {}; }
+    if (patch) { cur = Object.assign(cur, patch); try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {} }
+    return cur;
+  }
   renderVals() {
-    return {};
+    const known = Math.max(4812, this.store().hours || 0);
+    return {
+      hoursVal: known.toLocaleString('en-US'),
+      setHrs: (e) => { this.typed = e.target.value; },
+      saveHrs: () => {
+        const n = parseInt(String(this.typed ?? '').replace(/[^0-9]/g, ''), 10);
+        if (Number.isFinite(n) && n > 0) this.store({ hours: Math.max(this.store().hours || 0, n) });
+      }
+    };
   }
 }
 
@@ -841,7 +846,16 @@ SCREENS.Profile = (function(){
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'fluids', open: 's4500', logging: false, logIv: null, skipped: {}, added: [] };
+    const st = this.store();
+    this.state = { tab: 'fluids', open: null, logging: false, logIv: null, skipped: {}, added: st.added || [] };
+  }
+  store(patch) {
+    const KEY = 'walkaround:RW-000123';
+    let cur = {};
+    try { cur = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { cur = {}; }
+    if (patch === null) { try { localStorage.removeItem(KEY); } catch (e) {} return {}; }
+    if (patch) { cur = Object.assign(cur, patch); try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {} }
+    return cur;
   }
   renderVals() {
     // From the Volvo EC220EL maintenance plan (Oct 23, 2025)
@@ -872,7 +886,8 @@ class Component extends DCLogic {
       { name: 'Track gearbox oil', sub: 'Axle Oil 97321 80W-90 + O-ring VOE983505 ×4 · first at 500 h', qty: '7 L total', iv: 2000 },
       { name: 'Coolant', sub: 'Volvo VCS-2 Ready Mixed', qty: '35 L', iv: 6000 }
     ];
-    let hours = 4812;
+    const saved = this.store();
+    let hours = Math.max(4812, saved.hours || 0);
     // slot = where the service sits in the 500 h sequence (sets which items are due)
     // hrs = actual hour meter reading when it was done (sets when the next one is due)
     const SERVICES = [
@@ -964,6 +979,16 @@ class Component extends DCLogic {
     const tab = this.state.tab;
     return {
       hoursText: fmtH(hours) + ' hrs',
+      hoursNum: fmtH(hours),
+      dueBarStyle: 'flex-shrink: 0; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; ' + (toGo < 0 ? 'background: #B91C1C' : toGo <= 100 ? 'background: #FCD34D' : 'background: #1C1F23'),
+      dueIcon: toGo < 0 ? '#FFFFFF' : toGo <= 100 ? '#1C1F23' : '#FFC20E',
+      dueFg: toGo >= 0 && toGo <= 100 ? '#1C1F23' : '#FFFFFF',
+      dueSubFg: toGo >= 0 && toGo <= 100 ? '#374151' : '#E5E7EB',
+      dueHead: (toGo < 0 ? 'Service overdue: ' : 'Next service: ') + fmtH(nextIv) + ' h',
+      dueSub: 'Due at ' + fmtH(nextAt) + ' hrs · last at ' + fmtH(last.hrs) + ' hrs',
+      dueBig: fmtH(Math.abs(toGo)),
+      dueBigLabel: toGo < 0 ? 'HRS OVER' : 'HRS TO GO',
+      resetDemo: () => { this.store(null); this.setState({ added: [], open: null, skipped: {} }); },
       qr, parts, fluidRows, chips, serviceRows, logItems, logChips,
       isFluids: tab === 'fluids', isServices: tab === 'services', isHistory: tab === 'history',
       fluidsTabStyle: tab === 'fluids' ? on : off,
@@ -991,8 +1016,9 @@ class Component extends DCLogic {
         const skipped = logItems.filter((x) => !x.mark).map((x) => x.name);
         const typed = parseInt(String(this.logHrs ?? '').replace(/[^0-9]/g, ''), 10);
         const hrs = Number.isFinite(typed) && typed > 0 ? typed : hours;
-        this.setState({ logging: false, tab: 'services', open: id,
-          added: [{ id, date: 'Today', hrs, slot: nextSlot, iv: logIv, by: (this.logBy || '[Technician]'), skipped, note: '' }].concat(this.state.added) });
+        const added = [{ id, date: 'Today', hrs, slot: nextSlot, iv: logIv, by: (this.logBy || '[Technician]'), skipped, note: '' }].concat(this.state.added);
+        this.store({ added, hours: Math.max(hours, hrs) });
+        this.setState({ logging: false, tab: 'services', open: id, added });
       }
     };
   }
