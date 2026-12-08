@@ -133,7 +133,28 @@ button{cursor:pointer}
       </div>
       <a href="#Machine" style="font-size: 13px; font-weight: 600; color: #374151">Something wrong? Edit details</a>
     </div>
-    <label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 700; color: #111827">Current hour meter reading
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 15px; font-weight: 700">1. Photo of the hour meter</span>
+      <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ takePhoto }}" style="{{ takeStyle }}">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span style="font-size: 16px; font-weight: 700">Take hour meter photo</span>
+          <span style="font-size: 12px; font-weight: 500; color: #4B5563">Required. The app reads it to double-check your entry.</span>
+        </button>
+      </sc-if>
+      <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px; display: flex; gap: 12px; align-items: center">
+          <div role="img" aria-label="Hour meter photo" style="width: 150px; height: 84px; flex-shrink: 0; border-radius: 8px; background: #2B3036; display: flex; align-items: center; justify-content: center">
+            <div style="{{ lcdStyle }}">4861<span style="background: #0F2A1A; color: #E5E7EB; padding: 0 2px; margin-left: 1px">4</span></div>
+          </div>
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <span style="font-size: 13px; font-weight: 700; color: {{ photoColor }}">{{ photoStatus }}</span>
+            <button onClick="{{ takePhoto }}" style="height: 40px; border: 2px solid #1C1F23; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; color: #1C1F23">Retake</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 700; color: #111827">2. Type the reading you see
       <input value="{{ typedVal }}" placeholder="{{ placeholder }}" inputmode="numeric" onInput="{{ setHrs }}" style="{{ inputStyle }}">
     </label>
     <span style="font-size: 13px; color: #4B5563; margin-top: -6px">{{ lastLine }}</span>
@@ -143,15 +164,11 @@ button{cursor:pointer}
         <span style="font-size: 14px; line-height: 19px; font-weight: 600">{{ msg }}</span>
       </div>
     </sc-if>
-    <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px">
-      <div style="width: 56px; height: 44px; border-radius: 8px; border: 2px dashed #6B7280; display: flex; align-items: center; justify-content: center; color: #1C1F23; flex-shrink: 0">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 2px">
-        <span style="font-size: 14px; font-weight: 700">Hour meter photo</span>
-        <span style="font-size: 12px; color: #4B5563">Taken with the general photos in the next step</span>
-      </div>
-    </div>
+    <sc-if value="{{ needConfirm }}" hint-placeholder-val="{{ false }}">
+      <label style="display: flex; flex-direction: column; gap: 8px; font-size: 15px; font-weight: 700; color: #111827">Type the reading again to confirm
+        <input value="" inputmode="numeric" onInput="{{ setConfirm }}" style="height: 56px; box-sizing: border-box; border-radius: 12px; padding: 0 16px; font: inherit; font-size: 26px; font-weight: 700; color: #111827; background: #FFFFFF; border: 2px solid #D97706">
+      </label>
+    </sc-if>
   </div>
   <div style="flex-shrink: 0; padding: 12px 16px 24px; background: #FFFFFF; border-top: 1px solid #E5E7EB">
     <a href="#Photos" onClick="{{ next }}" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">{{ nextLabel }}</a>
@@ -280,7 +297,7 @@ button{cursor:pointer}
       </button>
       <button style="height: 132px; border: 2px dashed #6B7280; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1C1F23; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
-        <span style="font-size: 14px; font-weight: 700">Hour meter</span>
+        <span style="font-size: 14px; font-weight: 700">Engine bay</span>
         <span style="font-size: 12px; color: #4B5563">Tap to take</span>
       </button>
     </div>
@@ -818,7 +835,7 @@ SCREENS.Hours = (function(){
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { msg: null, level: null, confirmJump: null };
+    this.state = { msg: null, level: null, confirmJump: null, photo: null, needConfirm: false };
   }
   store(patch) {
     const KEY = 'walkaround:RW-000123';
@@ -832,11 +849,21 @@ class Component extends DCLogic {
     const added = saved.added || [];
     const last = Math.max(4812, saved.hours || 0, added.length ? added[0].hrs : 0);
     const fmt = (n) => n.toLocaleString('en-US');
+    const PHOTO_HRS = 4861; // what the demo photo shows; the real app reads this with on-device text recognition
+    const photo = this.state.photo;
     const lvl = this.state.level;
     const msgStyle = 'display: flex; gap: 10px; align-items: flex-start; border-radius: 10px; padding: 10px 12px; ' +
       (lvl === 'error' ? 'background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5' : 'background: #FFFBEB; color: #92400E; border: 1px solid #FCD34D');
     return {
       typedVal: this.typed ?? '',
+      noPhoto: !photo, hasPhoto: !!photo,
+      takeStyle: 'min-height: 104px; border-radius: 12px; font: inherit; color: #1C1F23; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px; ' + (this.state.level === 'error' && !photo ? 'border: 2px dashed #B91C1C; background: #FEF2F2' : 'border: 2px dashed #6B7280; background: #FFFFFF'),
+      lcdStyle: 'font-family: "Courier New", monospace; font-size: 30px; font-weight: 700; letter-spacing: 2px; color: #B6F5C8; background: #0B1F13; border-radius: 4px; padding: 4px 8px; ' + (photo === 'blurry' ? 'filter: blur(3px)' : 'filter: none'),
+      photoStatus: photo === 'blurry' ? "Too blurry to read" : 'Photo saved. It will be checked against what you type.',
+      photoColor: photo === 'blurry' ? '#B45309' : '#15803D',
+      needConfirm: this.state.needConfirm,
+      setConfirm: (e) => { this.confirmTyped = e.target.value; },
+      takePhoto: () => { this.confirmTyped = null; this.setState({ photo: photo === 'clear' ? 'blurry' : 'clear', needConfirm: false, msg: null, level: null }); },
       placeholder: 'e.g. ' + fmt(last + 40),
       lastLine: 'Last recorded: ' + fmt(last) + ' hrs',
       inputStyle: 'height: 64px; box-sizing: border-box; border-radius: 12px; padding: 0 16px; font: inherit; font-size: 30px; font-weight: 700; color: #111827; background: #FFFFFF; ' + (lvl === 'error' ? 'border: 2px solid #B91C1C' : lvl === 'warn' ? 'border: 2px solid #D97706' : 'border: 2px solid #9CA3AF'),
@@ -844,23 +871,22 @@ class Component extends DCLogic {
       nextLabel: this.state.confirmJump ? 'Reading is correct, continue' : 'Next: General photos',
       setHrs: (e) => { this.typed = e.target.value; },
       next: (e) => {
-        const n = parseInt(String(this.typed ?? '').replace(/[^0-9]/g, ''), 10);
-        if (!Number.isFinite(n) || n <= 0) {
-          e.preventDefault();
-          this.setState({ msg: 'Enter the hour meter reading to continue.', level: 'error', confirmJump: null });
-          return;
+        const stop = (msg, level, extra) => { e.preventDefault(); this.setState(Object.assign({ msg, level }, extra || {})); };
+        const photo = this.state.photo;
+        if (!photo) return stop('Take the hour meter photo first.', 'error');
+        const n = Math.floor(parseFloat(String(this.typed ?? '').replace(/[^0-9.]/g, '')));
+        if (!Number.isFinite(n) || n <= 0) return stop('Type the hour meter reading to continue.', 'error');
+        if (photo === 'clear' && n !== PHOTO_HRS) {
+          return stop('The photo shows ' + fmt(PHOTO_HRS) + ' hrs but you entered ' + fmt(n) + '. Check the meter and fix the reading, or retake the photo.', 'error', { confirmJump: null });
         }
-        if (n < last) {
-          e.preventDefault();
-          this.setState({ msg: fmt(n) + ' is lower than the last recorded ' + fmt(last) + ' hrs. Check the reading.', level: 'error', confirmJump: null });
-          return;
+        if (photo === 'blurry') {
+          const c = Math.floor(parseFloat(String(this.confirmTyped ?? '').replace(/[^0-9.]/g, '')));
+          if (!this.state.needConfirm) return stop("The app couldn't read the meter in this photo. Retake it, or type the reading again below to confirm it by hand.", 'warn', { needConfirm: true });
+          if (c !== n) return stop('The two readings do not match. Check the meter and type both again, or retake the photo.', 'error');
         }
-        if (n - last > 500 && this.state.confirmJump !== n) {
-          e.preventDefault();
-          this.setState({ msg: fmt(n - last) + ' hrs since the last reading is more than usual. Check it, then tap again to confirm.', level: 'warn', confirmJump: n });
-          return;
-        }
-        this.store({ hours: Math.max(saved.hours || 0, n) });
+        if (n < last) return stop(fmt(n) + ' is lower than the last recorded ' + fmt(last) + ' hrs. Check the reading.', 'error', { confirmJump: null });
+        if (n - last > 500 && this.state.confirmJump !== n) return stop(fmt(n - last) + ' hrs since the last reading is more than usual. Check it, then tap again to confirm.', 'warn', { confirmJump: n });
+        this.store({ hours: Math.max(saved.hours || 0, n), hoursVerified: photo === 'clear' });
       }
     };
   }
