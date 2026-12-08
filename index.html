@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C1F23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Walkaround — machine inspection demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#1C1F23}
+a{color:#111827}
+button{cursor:pointer}
+#app{max-width:480px;margin:0 auto;height:100dvh;background:#F2F3F5;overflow:hidden;position:relative}
+#app.doc{max-width:none;height:auto;min-height:100dvh;background:#4B5563;overflow:auto;padding:64px 0 24px;box-sizing:border-box}
+.docwrap{transform-origin:top left;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.docbar{position:fixed;top:0;left:0;right:0;height:52px;background:#1C1F23;display:flex;align-items:center;gap:8px;padding:0 8px;z-index:5;font-family:Inter,system-ui,sans-serif}
+.docbar a{color:#fff;text-decoration:none;font-weight:700;font-size:16px;display:flex;align-items:center;gap:6px;height:44px;padding:0 8px}
+.docbar span{color:#D1D5DB;font-size:14px}
+.banner{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:#111827;color:#fff;font:600 13px Inter,sans-serif;padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="banner" id="toast">Demo only</div>
+<template id="t-Main">
+
+<div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #F2F3F5; font-family: Inter, system-ui, sans-serif; color: #111827">
+  <div style="height: 64px; flex-shrink: 0; background: #1C1F23; display: flex; align-items: center; justify-content: space-between; padding: 0 16px">
+    <div style="display: flex; align-items: baseline; gap: 10px">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px; color: #FFC20E; letter-spacing: 0.5px">WALKAROUND</span>
+      <span style="font-size: 14px; color: #D1D5DB">Inspections</span>
+    </div>
+    <button aria-label="Settings" style="width: 44px; height: 44px; border: 0; background: transparent; color: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    </button>
+  </div>
+  <div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch">
+    <label style="height: 48px; background: #FFFFFF; border: 1px solid #D1D5DB; border-radius: 10px; display: flex; align-items: center; gap: 10px; padding: 0 14px; color: #4B5563">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input placeholder="Search serial, model or customer" aria-label="Search inspections" style="border: 0; outline: none; font: inherit; font-size: 15px; flex-grow: 1; background: transparent; color: #111827">
+    </label>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #E1E4E8; border-radius: 10px; padding: 4px; gap: 4px">
+      <button style="height: 40px; border: 0; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; color: #111827">In progress (2)</button>
+      <button style="height: 40px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: #4B5563">Completed</button>
+    </div>
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563; margin-top: 4px">DRAFTS</div>
+    <a href="#Checklist" style="text-decoration: none; background: #FFFFFF; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #E5E7EB">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 17px; font-weight: 700; color: #111827">Volvo EC220EL</span>
+        <span style="font-size: 13px; color: #4B5563">Today</span>
+      </div>
+      <div style="font-size: 14px; color: #4B5563">Excavator · S/N 300123 · 4,812 hrs · [Customer]</div>
+      <div style="display: flex; gap: 6px; align-items: center">
+        <span style="font-size: 12px; font-weight: 700; color: #FFFFFF; background: #B91C1C; border-radius: 6px; padding: 4px 8px">2 REPAIR NOW</span>
+        <span style="font-size: 12px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 6px; padding: 4px 8px">3 MONITOR</span>
+        <span style="font-size: 13px; color: #4B5563; margin-left: auto">18 / 42 items</span>
+      </div>
+      <div style="height: 6px; background: #E5E7EB; border-radius: 3px"><div style="width: 43%; height: 6px; background: #1C1F23; border-radius: 3px"></div></div>
+    </a>
+    <a href="#Machine" style="text-decoration: none; background: #FFFFFF; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #E5E7EB">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-size: 17px; font-weight: 700; color: #111827">Hitachi ZW180-7</span>
+        <span style="font-size: 13px; color: #4B5563">Yesterday</span>
+      </div>
+      <div style="font-size: 14px; color: #4B5563">Wheel loader · S/N 0K2045 · 2,190 hrs · [Customer]</div>
+      <div style="display: flex; gap: 6px; align-items: center">
+        <span style="font-size: 13px; color: #4B5563">Machine info only</span>
+        <span style="font-size: 13px; color: #4B5563; margin-left: auto">0 / 38 items</span>
+      </div>
+      <div style="height: 6px; background: #E5E7EB; border-radius: 3px"><div style="width: 4%; height: 6px; background: #1C1F23; border-radius: 3px"></div></div>
+    </a>
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563; margin-top: 4px">RECENTLY COMPLETED</div>
+    <a href="#Report" style="text-decoration: none; background: #FFFFFF; border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; border: 1px solid #E5E7EB">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 16px; font-weight: 700; color: #111827">Liebherr R 926</span>
+        <span style="font-size: 13px; color: #4B5563">Dec 3 · 1 Repair Now · 4 Monitor</span>
+      </div>
+      <span style="font-size: 13px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 8px; padding: 6px 10px">PDF</span>
+    </a>
+    <a href="#Report" style="text-decoration: none; background: #FFFFFF; border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; border: 1px solid #E5E7EB">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 16px; font-weight: 700; color: #111827">Volvo A40G</span>
+        <span style="font-size: 13px; color: #4B5563">Dec 1 · All items OK</span>
+      </div>
+      <span style="font-size: 13px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 8px; padding: 6px 10px">PDF</span>
+    </a>
+  </div>
+  <div style="flex-shrink: 0; padding: 12px 16px 24px; background: #FFFFFF; border-top: 1px solid #E5E7EB; display: flex; gap: 10px">
+    <a href="#Scan" style="height: 56px; box-sizing: border-box; padding: 0 16px; border-radius: 12px; border: 2px solid #1C1F23; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 700; flex-shrink: 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M9 9h2v2H9zM13 13h2v2h-2zM13 9h2M9 15h2"/></svg>
+      Scan QR
+    </a>
+    <a href="#Machine" style="height: 56px; flex-grow: 1; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      New Inspection
+    </a>
+  </div>
+</div>
+</template><template id="t-Machine">
+
+<div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #F2F3F5; font-family: Inter, system-ui, sans-serif; color: #111827">
+  <div style="height: 64px; flex-shrink: 0; background: #1C1F23; display: flex; align-items: center; gap: 4px; padding: 0 8px">
+    <a href="#Main" aria-label="Back to inspections" style="width: 44px; height: 44px; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <span style="font-size: 18px; font-weight: 700; color: #FFFFFF">New inspection</span>
+  </div>
+  <div style="height: 56px; flex-shrink: 0; box-sizing: border-box; background: #FFFFFF; border-bottom: 1px solid #E5E7EB; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 700">Machine info</span><span style="color: #4B5563">Step 1 of 4</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+      <div style="height: 5px; border-radius: 3px; background: #FFC20E"></div>
+      <div style="height: 5px; border-radius: 3px; background: #E5E7EB"></div>
+      <div style="height: 5px; border-radius: 3px; background: #E5E7EB"></div>
+      <div style="height: 5px; border-radius: 3px; background: #E5E7EB"></div>
+    </div>
+  </div>
+  <div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch">
+    <a href="#Scan" style="height: 60px; box-sizing: border-box; border-radius: 12px; background: #1C1F23; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 0 14px; flex-shrink: 0">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFC20E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M9 9h2v2H9zM13 13h2v2h-2zM13 9h2M9 15h2"/></svg>
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 700; color: #FFFFFF">Scan machine QR tag</span>
+        <span style="font-size: 12px; color: #D1D5DB">Fills in saved info if it's been tagged</span>
+      </div>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #374151">Customer
+      <input value="[Customer name]" style="height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; background: #FFFFFF">
+    </label>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #374151">Make
+        <select style="height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; background: #FFFFFF"><option>Volvo</option><option>Hitachi</option><option>Liebherr</option><option>Other</option></select>
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #374151">Model
+        <input value="EC220EL" style="height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; background: #FFFFFF; min-width: 0">
+      </label>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #374151">Machine type (sets the checklist)
+      <select style="height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; background: #FFFFFF"><option>Excavator</option><option>Wheel loader</option><option>Articulated hauler</option><option>Dozer</option></select>
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #374151">
+      <label for="serial">Serial number</label>
+      <div style="display: flex; gap: 8px">
+        <input id="serial" value="300123" style="height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; background: #FFFFFF; flex-grow: 1; min-width: 0">
+        <button style="height: 48px; border: 2px solid #1C1F23; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; color: #1C1F23; display: flex; align-items: center; gap: 6px; padding: 0 12px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+          Scan plate
+        </button>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #374151">Hour meter
+        <input value="4,812" style="height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; background: #FFFFFF; min-width: 0">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #374151">Location
+        <input value="Job site or GPS" style="height: 48px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; color: #6B7280; background: #FFFFFF; min-width: 0">
+      </label>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px 12px">
+      <div style="width: 64px; height: 48px; border-radius: 8px; background: #4B5563; display: flex; align-items: center; justify-content: center; color: #FFFFFF; flex-shrink: 0">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 700">Serial plate photo</span>
+        <span style="font-size: 13px; color: #4B5563">New machine? A QR tag is created on save.</span>
+      </div>
+    </div>
+  </div>
+  <div style="flex-shrink: 0; padding: 12px 16px 24px; background: #FFFFFF; border-top: 1px solid #E5E7EB">
+    <a href="#Photos" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">Next: General photos</a>
+  </div>
+</div>
+</template><template id="t-Photos">
+
+<div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #F2F3F5; font-family: Inter, system-ui, sans-serif; color: #111827">
+  <div style="height: 64px; flex-shrink: 0; background: #1C1F23; display: flex; align-items: center; gap: 4px; padding: 0 8px">
+    <a href="#Machine" aria-label="Back to machine info" style="width: 44px; height: 44px; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 18px; font-weight: 700; color: #FFFFFF">Volvo EC220EL</span>
+      <span style="font-size: 12px; color: #D1D5DB">S/N 300123 · 4,812 hrs</span>
+    </div>
+  </div>
+  <div style="height: 56px; flex-shrink: 0; box-sizing: border-box; background: #FFFFFF; border-bottom: 1px solid #E5E7EB; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 700">General photos</span><span style="color: #4B5563">Step 2 of 4</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+      <div style="height: 5px; border-radius: 3px; background: #1C1F23"></div>
+      <div style="height: 5px; border-radius: 3px; background: #FFC20E"></div>
+      <div style="height: 5px; border-radius: 3px; background: #E5E7EB"></div>
+      <div style="height: 5px; border-radius: 3px; background: #E5E7EB"></div>
+    </div>
+  </div>
+  <div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 15px; color: #374151">Overall condition shots</span>
+      <span style="font-size: 13px; font-weight: 700; color: #1C1F23; background: #E1E4E8; border-radius: 6px; padding: 4px 8px">4 of 6 required</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <button style="height: 132px; border: 0; border-radius: 12px; background: #4B5563; position: relative; padding: 0; font: inherit; color: #FFFFFF; display: flex; align-items: flex-end">
+        <span style="position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 14px; background: #15803D; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+        <span style="width: 100%; background: #1C1F23; border-radius: 0 0 12px 12px; padding: 8px 10px; font-size: 14px; font-weight: 600; text-align: left">Left front corner</span>
+      </button>
+      <button style="height: 132px; border: 0; border-radius: 12px; background: #4B5563; position: relative; padding: 0; font: inherit; color: #FFFFFF; display: flex; align-items: flex-end">
+        <span style="position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 14px; background: #15803D; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+        <span style="width: 100%; background: #1C1F23; border-radius: 0 0 12px 12px; padding: 8px 10px; font-size: 14px; font-weight: 600; text-align: left">Right front corner</span>
+      </button>
+      <button style="height: 132px; border: 0; border-radius: 12px; background: #4B5563; position: relative; padding: 0; font: inherit; color: #FFFFFF; display: flex; align-items: flex-end">
+        <span style="position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 14px; background: #15803D; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+        <span style="width: 100%; background: #1C1F23; border-radius: 0 0 12px 12px; padding: 8px 10px; font-size: 14px; font-weight: 600; text-align: left">Left rear corner</span>
+      </button>
+      <button style="height: 132px; border: 0; border-radius: 12px; background: #4B5563; position: relative; padding: 0; font: inherit; color: #FFFFFF; display: flex; align-items: flex-end">
+        <span style="position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 14px; background: #15803D; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+        <span style="width: 100%; background: #1C1F23; border-radius: 0 0 12px 12px; padding: 8px 10px; font-size: 14px; font-weight: 600; text-align: left">Right rear corner</span>
+      </button>
+      <button style="height: 132px; border: 2px dashed #6B7280; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1C1F23; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span style="font-size: 14px; font-weight: 700">Cab interior</span>
+        <span style="font-size: 12px; color: #4B5563">Tap to take</span>
+      </button>
+      <button style="height: 132px; border: 2px dashed #6B7280; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1C1F23; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span style="font-size: 14px; font-weight: 700">Hour meter</span>
+        <span style="font-size: 12px; color: #4B5563">Tap to take</span>
+      </button>
+    </div>
+    <button style="height: 52px; border: 2px solid #1C1F23; border-radius: 12px; background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: #1C1F23; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add extra photo
+    </button>
+  </div>
+  <div style="flex-shrink: 0; padding: 12px 16px 24px; background: #FFFFFF; border-top: 1px solid #E5E7EB">
+    <a href="#Checklist" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">Next: Walkaround checklist</a>
+  </div>
+</div>
+</template><template id="t-Checklist">
+
+<div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #F2F3F5; font-family: Inter, system-ui, sans-serif; color: #111827">
+  <div style="height: 64px; flex-shrink: 0; background: #1C1F23; display: flex; align-items: center; gap: 4px; padding: 0 8px">
+    <a href="#Photos" aria-label="Back to general photos" style="width: 44px; height: 44px; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 18px; font-weight: 700; color: #FFFFFF">Volvo EC220EL</span>
+      <span style="font-size: 12px; color: #D1D5DB">S/N 300123 · 4,812 hrs</span>
+    </div>
+  </div>
+  <div style="height: 56px; flex-shrink: 0; box-sizing: border-box; background: #FFFFFF; border-bottom: 1px solid #E5E7EB; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 700">Walkaround checklist</span><span style="color: #4B5563">Step 3 of 4</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+      <div style="height: 5px; border-radius: 3px; background: #1C1F23"></div>
+      <div style="height: 5px; border-radius: 3px; background: #1C1F23"></div>
+      <div style="height: 5px; border-radius: 3px; background: #FFC20E"></div>
+      <div style="height: 5px; border-radius: 3px; background: #E5E7EB"></div>
+    </div>
+  </div>
+  <div style="flex-grow: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch">
+    <div style="display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0">
+      <button style="height: 40px; flex-shrink: 0; border: 0; border-radius: 20px; background: #1C1F23; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; padding: 0 14px">Undercarriage 3/8</button>
+      <button style="height: 40px; flex-shrink: 0; border: 1px solid #D1D5DB; border-radius: 20px; background: #FFFFFF; color: #374151; font: inherit; font-size: 14px; font-weight: 500; padding: 0 14px">Engine bay</button>
+      <button style="height: 40px; flex-shrink: 0; border: 1px solid #D1D5DB; border-radius: 20px; background: #FFFFFF; color: #374151; font: inherit; font-size: 14px; font-weight: 500; padding: 0 14px">Hydraulics</button>
+      <button style="height: 40px; flex-shrink: 0; border: 1px solid #D1D5DB; border-radius: 20px; background: #FFFFFF; color: #374151; font: inherit; font-size: 14px; font-weight: 500; padding: 0 14px">Boom &amp; bucket</button>
+    </div>
+    <sc-for list="{{ items }}" as="item" hint-placeholder-count="4">
+      <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+        <div style="font-size: 16px; font-weight: 700; color: #111827">{{ item.name }}</div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{ item.buttons }}" as="b" hint-placeholder-count="4">
+            <button onClick="{{ b.pick }}" style="{{ b.style }}">{{ b.label }}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ item.needsDetail }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; gap: 8px; align-items: flex-start">
+            <sc-for list="{{ item.photos }}" as="p" hint-placeholder-count="1">
+              <div style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 8px; background: #4B5563"></div>
+            </sc-for>
+            <button aria-label="Add photo" style="width: 52px; height: 52px; flex-shrink: 0; border: 2px dashed {{ item.addBorder }}; border-radius: 8px; background: #FFFFFF; color: #1C1F23; display: flex; align-items: center; justify-content: center; padding: 0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            <div style="flex-grow: 1; min-width: 0; font-size: 13px; line-height: 17px; color: {{ item.noteColor }}">{{ item.noteText }}</div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="flex-shrink: 0; padding: 12px 16px 24px; background: #FFFFFF; border-top: 1px solid #E5E7EB; display: flex; align-items: center; gap: 12px">
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 14px; font-weight: 700">{{ doneText }}</span>
+      <span style="font-size: 12px; color: #4B5563">Saved automatically</span>
+    </div>
+    <a href="#Review" style="height: 56px; padding: 0 20px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; font-size: 17px; font-weight: 700">Next: Review</a>
+  </div>
+</div>
+</template><template id="t-Review">
+
+<div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #F2F3F5; font-family: Inter, system-ui, sans-serif; color: #111827">
+  <div style="height: 64px; flex-shrink: 0; background: #1C1F23; display: flex; align-items: center; gap: 4px; padding: 0 8px">
+    <a href="#Checklist" aria-label="Back to checklist" style="width: 44px; height: 44px; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 18px; font-weight: 700; color: #FFFFFF">Volvo EC220EL</span>
+      <span style="font-size: 12px; color: #D1D5DB">S/N 300123 · 4,812 hrs</span>
+    </div>
+  </div>
+  <div style="height: 56px; flex-shrink: 0; box-sizing: border-box; background: #FFFFFF; border-bottom: 1px solid #E5E7EB; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 700">Review &amp; sign</span><span style="color: #4B5563">Step 4 of 4</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+      <div style="height: 5px; border-radius: 3px; background: #1C1F23"></div>
+      <div style="height: 5px; border-radius: 3px; background: #1C1F23"></div>
+      <div style="height: 5px; border-radius: 3px; background: #1C1F23"></div>
+      <div style="height: 5px; border-radius: 3px; background: #FFC20E"></div>
+    </div>
+  </div>
+  <div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch">
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <div style="height: 72px; box-sizing: border-box; border-radius: 10px; background: #B91C1C; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 28px; font-weight: 700; line-height: 32px">2</span><span style="font-size: 11px; font-weight: 700">REPAIR</span></div>
+      <div style="height: 72px; box-sizing: border-box; border-radius: 10px; background: #FCD34D; color: #1C1F23; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 28px; font-weight: 700; line-height: 32px">3</span><span style="font-size: 11px; font-weight: 700">MONITOR</span></div>
+      <div style="height: 72px; box-sizing: border-box; border-radius: 10px; background: #15803D; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 28px; font-weight: 700; line-height: 32px">34</span><span style="font-size: 11px; font-weight: 700">OK</span></div>
+      <div style="height: 72px; box-sizing: border-box; border-radius: 10px; background: #FFFFFF; border: 1px solid #D1D5DB; color: #374151; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 28px; font-weight: 700; line-height: 32px">3</span><span style="font-size: 11px; font-weight: 700">N/A</span></div>
+    </div>
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563">NEEDS ATTENTION</div>
+    <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; display: flex; flex-direction: column">
+      <div style="height: 56px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3">
+        <div style="width: 40px; height: 40px; border-radius: 6px; background: #4B5563; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Sprocket teeth</span><span style="font-size: 12px; color: #4B5563">Undercarriage · 2 photos</span></div>
+        <span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B91C1C; border-radius: 6px; padding: 4px 7px">REPAIR</span>
+      </div>
+      <div style="height: 56px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3">
+        <div style="width: 40px; height: 40px; border-radius: 6px; background: #4B5563; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Boom cylinder rod seal</span><span style="font-size: 12px; color: #4B5563">Hydraulics · 1 photo</span></div>
+        <span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B91C1C; border-radius: 6px; padding: 4px 7px">REPAIR</span>
+      </div>
+      <div style="height: 56px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3">
+        <div style="width: 40px; height: 40px; border-radius: 6px; background: #4B5563; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Track rollers</span><span style="font-size: 12px; color: #4B5563">Undercarriage · 1 photo</span></div>
+        <span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 6px; padding: 4px 7px">MONITOR</span>
+      </div>
+      <div style="height: 56px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3">
+        <div style="width: 40px; height: 40px; border-radius: 6px; background: #4B5563; flex-shrink: 0"></div>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Bucket teeth &amp; adapters</span><span style="font-size: 12px; color: #4B5563">Boom &amp; bucket · 1 photo</span></div>
+        <span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 6px; padding: 4px 7px">MONITOR</span>
+      </div>
+      <button style="height: 40px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: #1C1F23">Show 1 more</button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 600; color: #374151">Technician signature</span>
+      <div style="height: 96px; background: #FFFFFF; border: 1px solid #D1D5DB; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #1C1F23">
+        <svg width="180" height="60" viewBox="0 0 180 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 42c10-28 18-32 20-18s-4 22 4 10 14-26 18-10-2 18 8 6 10-14 16-6 4 12 14 0 14-10 22-2 10 6 20-4 18-6 30-2"/></svg>
+      </div>
+    </div>
+    <button style="height: 48px; border: 2px solid #1C1F23; border-radius: 12px; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: #1C1F23">Add customer signature (optional)</button>
+  </div>
+  <div style="flex-shrink: 0; padding: 12px 16px 24px; background: #FFFFFF; border-top: 1px solid #E5E7EB">
+    <a href="#Report" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>
+      Generate PDF report
+    </a>
+  </div>
+</div>
+</template><template id="t-Report">
+
+<div style="width: 612px; height: 792px; box-sizing: border-box; padding: 32px 36px; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #111827; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 3px solid #1C1F23">
+    <div style="width: 96px; height: 48px; border: 1.5px dashed #9CA3AF; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #4B5563">[YOUR LOGO]</div>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; font-weight: 700">[YOUR COMPANY]</span>
+      <span style="font-size: 11px; color: #4B5563">[Phone] · [Email]</span>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; line-height: 24px; white-space: nowrap">INSPECTION REPORT</span>
+      <span style="font-size: 11px; color: #4B5563">Report #1042 · Dec 7, 2026</span>
+    </div>
+  </div>
+  <div style="display: flex; gap: 14px; align-items: center; background: #F2F3F5; border-radius: 8px; padding: 12px 14px">
+  <div style="flex-grow: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px">
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; font-weight: 700; color: #4B5563">CUSTOMER</span><span style="font-size: 13px; font-weight: 600">[Customer name]</span></div>
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; font-weight: 700; color: #4B5563">MACHINE</span><span style="font-size: 13px; font-weight: 600">Volvo EC220EL excavator</span></div>
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; font-weight: 700; color: #4B5563">SERIAL NUMBER</span><span style="font-size: 13px; font-weight: 600">300123</span></div>
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; font-weight: 700; color: #4B5563">HOURS</span><span style="font-size: 13px; font-weight: 600">4,812</span></div>
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; font-weight: 700; color: #4B5563">LOCATION</span><span style="font-size: 13px; font-weight: 600">[Job site]</span></div>
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; font-weight: 700; color: #4B5563">INSPECTED BY</span><span style="font-size: 13px; font-weight: 600">[Technician]</span></div>
+  </div>
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0">
+    <div style="background: #FFFFFF; padding: 3px; display: grid; grid-template-columns: repeat(25, 3px); grid-auto-rows: 3px">
+      <sc-for list="{{ qr }}" as="c" hint-placeholder-count="625"><div style="background: {{ c.bg }}"></div></sc-for>
+    </div>
+    <span style="font-size: 9px; font-weight: 700; color: #374151">TAG RW-000123</span>
+  </div>
+  </div>
+  <div style="display: flex; gap: 8px; align-items: center">
+    <span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B91C1C; border-radius: 5px; padding: 5px 9px">2 REPAIR NOW</span>
+    <span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 5px; padding: 5px 9px">3 MONITOR</span>
+    <span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #15803D; border-radius: 5px; padding: 5px 9px">34 OK</span>
+    <span style="font-size: 11px; font-weight: 700; color: #374151; border: 1px solid #D1D5DB; border-radius: 5px; padding: 4px 9px">3 N/A</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 12px; font-weight: 700; color: #B91C1C; letter-spacing: 0.6px">REPAIR NOW</span>
+    <div style="display: flex; gap: 12px; align-items: flex-start; border: 1px solid #E5E7EB; border-left-width: 1px; border-radius: 8px; padding: 8px">
+      <div style="width: 72px; height: 54px; border-radius: 4px; background: #4B5563; flex-shrink: 0"></div>
+      <div style="width: 72px; height: 54px; border-radius: 4px; background: #4B5563; flex-shrink: 0"></div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; font-weight: 700">Sprocket teeth · Undercarriage</span><span style="font-size: 12px; line-height: 16px; color: #374151">Teeth hooked. Replace with chains.</span></div>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: flex-start; border: 1px solid #E5E7EB; border-radius: 8px; padding: 8px">
+      <div style="width: 72px; height: 54px; border-radius: 4px; background: #4B5563; flex-shrink: 0"></div>
+      <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; font-weight: 700">Boom cylinder rod seal · Hydraulics</span><span style="font-size: 12px; line-height: 16px; color: #374151">Active leak at rod seal, oil on boom. Reseal cylinder.</span></div>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 12px; font-weight: 700; color: #92400E; letter-spacing: 0.6px">MONITOR</span>
+    <div style="display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #E5E7EB; padding-bottom: 6px">
+      <div style="width: 40px; height: 30px; border-radius: 3px; background: #4B5563; flex-shrink: 0"></div>
+      <span style="font-size: 12px"><b>Track rollers</b> · Light oil seep at #3 bottom roller, left side</span>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #E5E7EB; padding-bottom: 6px">
+      <div style="width: 40px; height: 30px; border-radius: 3px; background: #4B5563; flex-shrink: 0"></div>
+      <span style="font-size: 12px"><b>Bucket teeth &amp; adapters</b> · About 60% worn</span>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #E5E7EB; padding-bottom: 6px">
+      <div style="width: 40px; height: 30px; border-radius: 3px; background: #4B5563; flex-shrink: 0"></div>
+      <span style="font-size: 12px"><b>Cab door seal</b> · Torn at lower corner</span>
+    </div>
+  </div>
+  <span style="font-size: 11px; color: #4B5563">Full checklist and all general photos follow on pages 2–4.</span>
+  <div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="height: 36px; border-bottom: 1.5px solid #1C1F23; display: flex; align-items: flex-end">
+        <svg width="120" height="32" viewBox="0 0 180 60" fill="none" stroke="#1C1F23" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 42c10-28 18-32 20-18s-4 22 4 10 14-26 18-10-2 18 8 6 10-14 16-6 4 12 14 0 14-10 22-2 10 6 20-4 18-6 30-2"/></svg>
+      </div>
+      <span style="font-size: 10px; color: #4B5563">Technician signature · Dec 7, 2026</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="height: 36px; border-bottom: 1.5px solid #1C1F23"></div>
+      <span style="font-size: 10px; color: #4B5563">Customer signature (optional)</span>
+    </div>
+  </div>
+  <div style="display: flex; justify-content: space-between; font-size: 10px; color: #6B7280"><span>Scan the tag for this machine's full inspection history · Generated with Walkaround</span><span>Page 1 of 4</span></div>
+</div>
+</template><template id="t-Scan">
+
+<div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #1C1F23; font-family: Inter, system-ui, sans-serif; color: #111827">
+  <div style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 0 8px">
+    <a href="#Main" aria-label="Back to inspections" style="width: 44px; height: 44px; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <span style="font-size: 18px; font-weight: 700; color: #FFFFFF">Scan machine tag</span>
+  </div>
+  <div style="flex-grow: 1; background: #2E3339; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px">
+    <div style="width: 248px; height: 248px; position: relative; display: flex; align-items: center; justify-content: center">
+      <div style="position: absolute; top: 0; left: 0; width: 40px; height: 40px; border-top: 5px solid #FFC20E; border-left: 5px solid #FFC20E; border-radius: 6px 0 0 0"></div>
+      <div style="position: absolute; top: 0; right: 0; width: 40px; height: 40px; border-top: 5px solid #FFC20E; border-right: 5px solid #FFC20E; border-radius: 0 6px 0 0"></div>
+      <div style="position: absolute; bottom: 0; left: 0; width: 40px; height: 40px; border-bottom: 5px solid #FFC20E; border-left: 5px solid #FFC20E; border-radius: 0 0 0 6px"></div>
+      <div style="position: absolute; bottom: 0; right: 0; width: 40px; height: 40px; border-bottom: 5px solid #FFC20E; border-right: 5px solid #FFC20E; border-radius: 0 0 6px 0"></div>
+      <div style="background: #FFFFFF; padding: 12px; border-radius: 4px">
+        <div style="display: grid; grid-template-columns: repeat(25, 6px); grid-auto-rows: 6px">
+          <sc-for list="{{ qr }}" as="c" hint-placeholder-count="625"><div style="background: {{ c.bg }}"></div></sc-for>
+        </div>
+      </div>
+    </div>
+    <span style="font-size: 15px; color: #E5E7EB">Point at the QR tag on the machine</span>
+  </div>
+  <div style="flex-shrink: 0; background: #FFFFFF; border-radius: 20px 20px 0 0; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <span style="width: 24px; height: 24px; border-radius: 12px; background: #15803D; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+      <span style="font-size: 14px; font-weight: 700; color: #15803D">Tag RW-000123 found</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 22px; font-weight: 700">Volvo EC220EL</span>
+      <span style="font-size: 14px; color: #4B5563">Excavator · S/N 300123 · [Customer]</span>
+      <span style="font-size: 14px; color: #4B5563">Last inspected Dec 3 at 4,790 hrs · 4 reports</span>
+    </div>
+    <a href="#Machine" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">Start inspection</a>
+    <a href="#Profile" style="height: 52px; box-sizing: border-box; border-radius: 12px; border: 2px solid #1C1F23; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Fluids, filters &amp; history</a>
+    <button style="height: 44px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: #374151; text-decoration: underline">No tag? Enter serial number</button>
+  </div>
+</div>
+</template><template id="t-Profile">
+
+<div style="width: 100%; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #F2F3F5; font-family: Inter, system-ui, sans-serif; color: #111827">
+  <div style="height: 64px; flex-shrink: 0; background: #1C1F23; display: flex; align-items: center; gap: 4px; padding: 0 8px">
+    <a href="#Scan" aria-label="Back to scan" style="width: 44px; height: 44px; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <span style="font-size: 18px; font-weight: 700; color: #FFFFFF; flex-grow: 1">Machine</span>
+    <a href="#Label" style="height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 10px; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>
+      QR label
+    </a>
+  </div>
+  <div style="flex-grow: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch">
+    <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 14px; display: flex; gap: 12px; align-items: center; flex-shrink: 0">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <span style="font-size: 20px; font-weight: 700">Volvo EC220EL</span>
+        <span style="font-size: 14px; color: #4B5563">Excavator · S/N 300123</span>
+        <span style="font-size: 14px; color: #4B5563">[Customer] · 4,812 hrs</span>
+        <span style="font-size: 12px; font-weight: 700; color: #1C1F23; background: #E1E4E8; border-radius: 6px; padding: 3px 7px; align-self: flex-start; margin-top: 2px">TAG RW-000123</span>
+      </div>
+      <div style="padding: 4px; border: 1px solid #E5E7EB; border-radius: 4px; flex-shrink: 0">
+        <div style="display: grid; grid-template-columns: repeat(25, 3px); grid-auto-rows: 3px">
+          <sc-for list="{{ qr }}" as="c" hint-placeholder-count="625"><div style="background: {{ c.bg }}"></div></sc-for>
+        </div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #E1E4E8; border-radius: 10px; padding: 4px; gap: 4px; flex-shrink: 0">
+      <button onClick="{{ showFluids }}" style="{{ fluidsTabStyle }}">Fluids &amp; filters</button>
+      <button onClick="{{ showHistory }}" style="{{ historyTabStyle }}">History (4)</button>
+    </div>
+    <sc-if value="{{ isFluids }}" hint-placeholder-val="{{ true }}">
+      <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+      <div style="background: #1C1F23; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFC20E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 700; color: #FFFFFF">{{ nextTitle }}</span>
+          <span style="font-size: 12px; color: #D1D5DB">{{ nextSub }}</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
+        <sc-for list="{{ chips }}" as="ch" hint-placeholder-count="4">
+          <button onClick="{{ ch.pick }}" style="{{ ch.style }}">{{ ch.label }}</button>
+        </sc-for>
+      </div>
+      <div style="flex-grow: 1; min-height: 0; overflow-y: auto; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 0 12px 6px">
+        <div style="height: 30px; display: flex; align-items: flex-end; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ partsHead }}</span><span>QTY · EVERY</span></div>
+        <sc-for list="{{ parts }}" as="f" hint-placeholder-count="8">
+          <div style="min-height: 46px; padding: 5px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #F0F1F3">
+            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+              <span style="font-size: 14px; font-weight: 600">{{ f.name }}</span>
+              <span style="font-size: 12px; color: #4B5563">{{ f.sub }}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0">
+              <span style="font-size: 14px; font-weight: 700">{{ f.qty }}</span>
+              <span style="font-size: 11px; color: #4B5563">{{ f.every }}</span>
+            </div>
+          </div>
+        </sc-for>
+        <div style="height: 32px; display: flex; align-items: flex-end; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>{{ fluidsHead }}</span><span>QTY · EVERY</span></div>
+        <sc-for list="{{ fluidRows }}" as="f" hint-placeholder-count="3">
+          <div style="min-height: 46px; padding: 5px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #F0F1F3">
+            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+              <span style="font-size: 14px; font-weight: 600">{{ f.name }}</span>
+              <span style="font-size: 12px; color: #4B5563">{{ f.sub }}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0">
+              <span style="font-size: 14px; font-weight: 700">{{ f.qty }}</span>
+              <span style="font-size: 11px; color: #4B5563">{{ f.every }}</span>
+            </div>
+          </div>
+        </sc-for>
+        <div style="font-size: 11px; color: #6B7280; padding-top: 8px">From Volvo maintenance plan, printed Oct 23, 2025. High dust, 50% hammer use.</div>
+      </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; display: flex; flex-direction: column">
+        <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3; text-decoration: none">
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Dec 7, 2026 · 4,812 hrs</span>
+            <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B91C1C; border-radius: 5px; padding: 2px 6px">2 REPAIR</span><span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 5px; padding: 2px 6px">3 MONITOR</span></div></div>
+          <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
+        </a>
+        <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3; text-decoration: none">
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Dec 3, 2026 · 4,790 hrs</span>
+            <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #B91C1C; border-radius: 5px; padding: 2px 6px">1 REPAIR</span><span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 5px; padding: 2px 6px">4 MONITOR</span></div></div>
+          <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
+        </a>
+        <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #F0F1F3; text-decoration: none">
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Sep 15, 2026 · 4,420 hrs</span>
+            <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #1C1F23; background: #FCD34D; border-radius: 5px; padding: 2px 6px">2 MONITOR</span></div></div>
+          <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
+        </a>
+        <a href="#Report" style="height: 64px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 10px; text-decoration: none">
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700; color: #111827">Jun 2, 2026 · 4,010 hrs</span>
+            <div style="display: flex; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #FFFFFF; background: #15803D; border-radius: 5px; padding: 2px 6px">ALL OK</span></div></div>
+          <span style="font-size: 12px; font-weight: 700; color: #1C1F23; border: 2px solid #1C1F23; border-radius: 7px; padding: 4px 8px">PDF</span>
+        </a>
+      </div>
+      <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563; margin-top: 2px">GETTING WORSE</div>
+      <div style="background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Sprocket teeth</span><span style="color: #374151">Monitor (Sep) → <b style="color: #B91C1C">Repair</b></span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Track rollers</span><span style="color: #374151">OK (Jun) → <b style="color: #92400E">Monitor</b></span></div>
+      </div>
+    </sc-if>
+  </div>
+  <div style="flex-shrink: 0; padding: 12px 16px 24px; background: #FFFFFF; border-top: 1px solid #E5E7EB">
+    <a href="#Machine" style="height: 56px; border-radius: 12px; background: #FFC20E; color: #1C1F23; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v0a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2zM9 13l2 2 4-4"/></svg>
+      Start inspection
+    </a>
+  </div>
+</div>
+</template><template id="t-Label">
+
+<div style="width: 576px; height: 288px; box-sizing: border-box; padding: 22px 24px; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #111827; display: flex; gap: 22px; align-items: center">
+  <div style="display: grid; grid-template-columns: repeat(25, 9px); grid-auto-rows: 9px; flex-shrink: 0">
+    <sc-for list="{{ qr }}" as="c" hint-placeholder-count="625"><div style="background: {{ c.bg }}"></div></sc-for>
+  </div>
+  <div style="flex-grow: 1; height: 225px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; font-weight: 700; color: #4B5563; letter-spacing: 0.6px">[YOUR COMPANY]</span>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 700; line-height: 38px">VOLVO EC220EL</span>
+      <span style="font-size: 16px; font-weight: 600">S/N 300123</span>
+      <span style="font-size: 13px; color: #374151">Tag RW-000123</span>
+    </div>
+    <div style="background: #1C1F23; color: #FFC20E; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; line-height: 22px">SCAN TO INSPECT</span>
+      <span style="font-size: 12px; color: #FFFFFF">and view this machine's full history</span>
+    </div>
+  </div>
+</div>
+</template>
+<script>
+class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; } setState(s){ Object.assign(this.state, s); draw(); } forceUpdate(){ draw(); } }
+const SCREENS = {};
+SCREENS.Main = (function(){ 
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+
+ return Component; })();
+SCREENS.Machine = (function(){ 
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+
+ return Component; })();
+SCREENS.Photos = (function(){ 
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+
+ return Component; })();
+SCREENS.Checklist = (function(){ 
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { statuses: { chains: 'ok', rollers: 'monitor', sprocket: 'repair', idler: null } };
+  }
+  renderVals() {
+    const ITEMS = [
+      { id: 'chains', name: 'Track chains & pins', note: '', photos: 0 },
+      { id: 'rollers', name: 'Track rollers', note: 'Light oil seep at #3 bottom roller, left side', photos: 1 },
+      { id: 'sprocket', name: 'Sprocket teeth', note: 'Teeth hooked. Replace with chains.', photos: 2 },
+      { id: 'idler', name: 'Front idlers & recoil springs', note: '', photos: 0 }
+    ];
+    const OPTS = [
+      { key: 'ok', label: 'OK', bg: '#15803D', fg: '#FFFFFF' },
+      { key: 'monitor', label: 'Monitor', bg: '#FCD34D', fg: '#1C1F23' },
+      { key: 'repair', label: 'Repair', bg: '#B91C1C', fg: '#FFFFFF' },
+      { key: 'na', label: 'N/A', bg: '#4B5563', fg: '#FFFFFF' }
+    ];
+    const base = 'height: 44px; border-radius: 8px; font: inherit; font-size: 14px; padding: 0; ';
+    const st = this.state.statuses;
+    const items = ITEMS.map((it) => {
+      const s = st[it.id];
+      const needsDetail = s === 'monitor' || s === 'repair';
+      const missingPhoto = needsDetail && it.photos === 0;
+      return {
+        name: it.name,
+        needsDetail,
+        photos: Array.from({ length: it.photos }, (_, i) => ({ i })),
+        addBorder: missingPhoto ? '#B91C1C' : '#9CA3AF',
+        noteText: missingPhoto ? 'Photo required for this rating' : (it.note || 'Tap to add a note'),
+        noteColor: missingPhoto ? '#B91C1C' : (it.note ? '#374151' : '#6B7280'),
+        buttons: OPTS.map((o) => ({
+          label: o.label,
+          style: s === o.key
+            ? base + 'border: 2px solid ' + o.bg + '; background: ' + o.bg + '; color: ' + o.fg + '; font-weight: 700'
+            : base + 'border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-weight: 500',
+          pick: () => this.setState({ statuses: Object.assign({}, st, { [it.id]: o.key }) })
+        }))
+      };
+    });
+    const done = Object.values(st).filter(Boolean).length;
+    return { items, doneText: 'Undercarriage · ' + done + ' of 8 done' };
+  }
+}
+
+ return Component; })();
+SCREENS.Review = (function(){ 
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+
+ return Component; })();
+SCREENS.Report = (function(){ 
+class Component extends DCLogic {
+  renderVals() {
+    const n = 25;
+    let s = 123;
+    const finder = (r, c) => {
+      const corners = [[0, 0], [0, n - 7], [n - 7, 0]];
+      for (const [r0, c0] of corners) {
+        const y = r - r0, x = c - c0;
+        if (y >= -1 && y <= 7 && x >= -1 && x <= 7) {
+          if (y < 0 || y > 6 || x < 0 || x > 6) return 0;
+          return (y === 0 || y === 6 || x === 0 || x === 6 || (y >= 2 && y <= 4 && x >= 2 && x <= 4)) ? 1 : 0;
+        }
+      }
+      return -1;
+    };
+    const qr = [];
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        let d = finder(r, c);
+        if (d === -1) { s = (s * 1103515245 + 12345) % 2147483648; d = (s >> 16) & 1; }
+        qr.push({ bg: d ? '#111827' : '#FFFFFF' });
+      }
+    }
+    return { qr };
+  }
+}
+
+ return Component; })();
+SCREENS.Scan = (function(){ 
+class Component extends DCLogic {
+  renderVals() {
+    const n = 25;
+    let s = 123;
+    const finder = (r, c) => {
+      const corners = [[0, 0], [0, n - 7], [n - 7, 0]];
+      for (const [r0, c0] of corners) {
+        const y = r - r0, x = c - c0;
+        if (y >= -1 && y <= 7 && x >= -1 && x <= 7) {
+          if (y < 0 || y > 6 || x < 0 || x > 6) return 0;
+          return (y === 0 || y === 6 || x === 0 || x === 6 || (y >= 2 && y <= 4 && x >= 2 && x <= 4)) ? 1 : 0;
+        }
+      }
+      return -1;
+    };
+    const qr = [];
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        let d = finder(r, c);
+        if (d === -1) { s = (s * 1103515245 + 12345) % 2147483648; d = (s >> 16) & 1; }
+        qr.push({ bg: d ? '#111827' : '#FFFFFF' });
+      }
+    }
+    return { qr };
+  }
+}
+
+ return Component; })();
+SCREENS.Profile = (function(){ 
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'fluids' };
+  }
+  renderVals() {
+    // From the Volvo EC220EL maintenance plan (Oct 23, 2025)
+    const PARTS = [
+      { name: 'Engine oil filter', sub: 'VOE17535679', qty: '1', iv: 500 },
+      { name: 'Fuel filter', sub: 'VOE54315408', qty: '1', iv: 500 },
+      { name: 'Water separator filter', sub: 'VOE11110683', qty: '1', iv: 500 },
+      { name: 'Fuel tank breather filter', sub: 'VOE11172907', qty: '1', iv: 500 },
+      { name: 'Air cleaner, primary', sub: 'VOE17500251', qty: '1', iv: 500 },
+      { name: 'Cab prefilter', sub: 'VOE15052786', qty: '1', iv: 500 },
+      { name: 'A/C main filter', sub: 'VOE14680595', qty: '1', iv: 500 },
+      { name: 'Hydraulic tank breather', sub: 'VOE14596399', qty: '1', iv: 500 },
+      { name: 'X1 return filter (hammer)', sub: 'VOE14776943', qty: '1', iv: 500 },
+      { name: 'Air cleaner, secondary', sub: 'VOE17500253', qty: '1', iv: 1000 },
+      { name: 'Hydraulic drain filter', sub: 'VOE14750657 · first at 500 h', qty: '1', iv: 1000 },
+      { name: 'Hydraulic servo filter', sub: 'VOE14711981 + O-ring VOE14511215 · first at 500 h', qty: '1 + 1', iv: 1000 },
+      { name: 'Hydraulic return filter', sub: 'VOE14688861 + O-ring VOE960254 · first at 500 h', qty: '1 + 1', iv: 1000 },
+      { name: 'Suction strainer, clean', sub: 'O-ring VOE960259', qty: '1', iv: 2000 },
+      { name: 'Air compressor filters', sub: 'VOE14664301 + VOE14693740', qty: '1 + 1', iv: 2000 },
+      { name: 'Valve adjust, cover gasket', sub: 'VOE23185084', qty: '1', iv: 2000 },
+      { name: 'CareTrack backup battery', sub: 'VOE15180716', qty: '1', iv: 4000 }
+    ];
+    const FLUIDS = [
+      { name: 'Engine oil', sub: 'Volvo VDS-4.5 10W-30', qty: '25 L', iv: 500 },
+      { name: 'Hydraulic oil', sub: 'Volvo 98609 Extra 46 + O-ring VOE990610', qty: '140 L', iv: 1000 },
+      { name: 'Swing gearbox oil', sub: 'Volvo Axle Oil 97321 80W-90', qty: '6 L', iv: 1000 },
+      { name: 'Track gearbox level, check', sub: 'O-ring VOE983505 ×2', qty: '—', iv: 1000 },
+      { name: 'Track gearbox oil', sub: 'Axle Oil 97321 80W-90 + O-ring VOE983505 ×4 · first at 500 h', qty: '7 L total', iv: 2000 },
+      { name: 'Coolant', sub: 'Volvo VCS-2 Ready Mixed', qty: '35 L', iv: 6000 }
+    ];
+    const hours = 4812;
+    const nextAt = Math.ceil(hours / 500) * 500;
+    const nextIv = [2000, 1000, 500].find((v) => nextAt % v === 0);
+    const pick = this.state.interval ?? nextIv;
+    const fits = (x) => pick === 'all' || pick % x.iv === 0;
+    const fmt = (x) => Object.assign({}, x, { sub: x.sub.replace(/VOE\d+/g, 'VOE ••••••'), every: x.iv.toLocaleString('en-US') + ' h' });
+    const parts = PARTS.filter(fits).map(fmt);
+    const fluidRows = FLUIDS.filter(fits).map(fmt);
+    const chipBase = 'height: 40px; border-radius: 20px; font: inherit; font-size: 14px; padding: 0; ';
+    const chips = [500, 1000, 2000, 'all'].map((v) => ({
+      label: v === 'all' ? 'All' : v.toLocaleString('en-US') + ' h',
+      style: pick === v
+        ? chipBase + 'border: 0; background: #1C1F23; color: #FFFFFF; font-weight: 700'
+        : chipBase + 'border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-weight: 500',
+      pick: () => this.setState({ interval: v })
+    }));
+    const label = pick === 'all' ? 'ALL' : pick.toLocaleString('en-US') + ' H SERVICE';
+    const n = 25;
+    let s = 123;
+    const finder = (r, c) => {
+      const corners = [[0, 0], [0, n - 7], [n - 7, 0]];
+      for (const [r0, c0] of corners) {
+        const y = r - r0, x = c - c0;
+        if (y >= -1 && y <= 7 && x >= -1 && x <= 7) {
+          if (y < 0 || y > 6 || x < 0 || x > 6) return 0;
+          return (y === 0 || y === 6 || x === 0 || x === 6 || (y >= 2 && y <= 4 && x >= 2 && x <= 4)) ? 1 : 0;
+        }
+      }
+      return -1;
+    };
+    const qr = [];
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        let d = finder(r, c);
+        if (d === -1) { s = (s * 1103515245 + 12345) % 2147483648; d = (s >> 16) & 1; }
+        qr.push({ bg: d ? '#111827' : '#FFFFFF' });
+      }
+    }
+    const on = 'height: 40px; border: 0; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; color: #111827';
+    const off = 'height: 40px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 15px; font-weight: 500; color: #4B5563';
+    const isFluids = this.state.tab === 'fluids';
+    return {
+      qr, parts, fluidRows, chips, isFluids, isHistory: !isFluids,
+      partsHead: 'FILTERS & PARTS · ' + label,
+      fluidsHead: 'FLUIDS · ' + label,
+      nextTitle: 'Next: ' + nextIv.toLocaleString('en-US') + ' h service at ' + nextAt.toLocaleString('en-US') + ' hrs',
+      nextSub: (nextAt - hours) + ' hrs to go · list below is for that service',
+      fluidsTabStyle: isFluids ? on : off,
+      historyTabStyle: isFluids ? off : on,
+      showFluids: () => this.setState({ tab: 'fluids' }),
+      showHistory: () => this.setState({ tab: 'history' })
+    };
+  }
+}
+
+ return Component; })();
+SCREENS.Label = (function(){ 
+class Component extends DCLogic {
+  renderVals() {
+    const n = 25;
+    let s = 123;
+    const finder = (r, c) => {
+      const corners = [[0, 0], [0, n - 7], [n - 7, 0]];
+      for (const [r0, c0] of corners) {
+        const y = r - r0, x = c - c0;
+        if (y >= -1 && y <= 7 && x >= -1 && x <= 7) {
+          if (y < 0 || y > 6 || x < 0 || x > 6) return 0;
+          return (y === 0 || y === 6 || x === 0 || x === 6 || (y >= 2 && y <= 4 && x >= 2 && x <= 4)) ? 1 : 0;
+        }
+      }
+      return -1;
+    };
+    const qr = [];
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        let d = finder(r, c);
+        if (d === -1) { s = (s * 1103515245 + 12345) % 2147483648; d = (s >> 16) & 1; }
+        qr.push({ bg: d ? '#111827' : '#FFFFFF' });
+      }
+    }
+    return { qr };
+  }
+}
+
+ return Component; })();
+const PHONE = ['Checklist', 'Machine', 'Main', 'Photos', 'Profile', 'Review', 'Scan'];
+const DOCS = { Report: [612, 'PDF report'], Label: [576, 'QR label (4 × 2 in)'] };
+const inst = {};
+const look = (p, sc) => { p = p.trim(); if (p === 'true') return true; if (p === 'false') return false;
+  if (/^-?\d+(\.\d+)?$/.test(p)) return Number(p); return p.split('.').reduce((o, k) => o == null ? undefined : o[k], sc); };
+const interp = (str, sc) => { const w = str.match(/^\{\{([^}]*)\}\}$/); if (w) return look(w[1], sc);
+  return str.replace(/\{\{([^}]*)\}\}/g, (_, p) => { const v = look(p, sc); return v == null ? '' : String(v); }); };
+function render(node, sc) {
+  if (node.nodeType === 3) return [document.createTextNode(interp(node.textContent, sc) ?? '')];
+  if (node.nodeType !== 1) return [];
+  const tag = node.localName;
+  const kids = (n, s) => [...n.childNodes].flatMap(c => render(c, s));
+  if (tag === 'sc-for') { const list = look(node.getAttribute('list').replace(/[{}]/g, ''), sc) || []; const as = node.getAttribute('as');
+    return list.flatMap((it, i) => kids(node, { ...sc, [as]: it, $index: i })); }
+  if (tag === 'sc-if') return look(node.getAttribute('value').replace(/[{}]/g, ''), sc) ? kids(node, sc) : [];
+  const el = document.createElementNS(node.namespaceURI, node.localName);
+  for (const a of node.attributes) {
+    const v = interp(a.value, sc);
+    if (typeof v === 'function') { if (a.name.startsWith('on')) el.addEventListener(a.name.slice(2).toLowerCase(), v); continue; }
+    el.setAttribute(a.name, v == null ? '' : String(v));
+  }
+  kids(node, sc).forEach(k => el.appendChild(k));
+  return [el];
+}
+function route() {
+  const q = new URLSearchParams(location.search);
+  const h = location.hash.slice(1);
+  if (SCREENS[h]) return h;
+  if (q.get('tag')) return 'Profile';
+  return 'Main';
+}
+let current = null;
+function draw() {
+  const name = route(); const app = document.getElementById('app');
+  const scrollers = [...app.querySelectorAll('[style*="overflow-y: auto"]')].map(e => e.scrollTop);
+  if (!inst[name]) inst[name] = new SCREENS[name]({});
+  const tpl = document.getElementById('t-' + name).content;
+  const nodes = [...tpl.childNodes].flatMap(c => render(c, inst[name].renderVals() || {}));
+  app.replaceChildren();
+  if (DOCS[name]) {
+    app.className = 'doc';
+    const bar = document.createElement('div'); bar.className = 'docbar';
+    bar.innerHTML = '<a href="javascript:history.back()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back</a><span></span>';
+    bar.querySelector('span').textContent = DOCS[name][1];
+    const wrap = document.createElement('div'); wrap.className = 'docwrap';
+    const w = DOCS[name][0]; const s = Math.min(1, (window.innerWidth - 24) / w);
+    wrap.style.width = w + 'px'; wrap.style.zoom = s;
+    nodes.forEach(n => wrap.appendChild(n));
+    app.append(bar, wrap);
+  } else {
+    app.className = '';
+    nodes.forEach(n => app.appendChild(n));
+    if (name === current) [...app.querySelectorAll('[style*="overflow-y: auto"]')].forEach((e, i) => e.scrollTop = scrollers[i] || 0);
+  }
+  if (name !== current) window.scrollTo(0, 0);
+  current = name;
+  document.querySelectorAll('#app button:not([onclick])').forEach(b => {
+    if (!b.dataset.wired && !b.closest('[data-live]')) { b.dataset.wired = 1; }
+  });
+}
+window.addEventListener('hashchange', draw);
+window.addEventListener('resize', () => DOCS[route()] && draw());
+draw();
+</script>
+</body>
+</html>
