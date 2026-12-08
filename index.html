@@ -17,6 +17,7 @@ button{cursor:pointer}
 .docbar{position:fixed;top:0;left:0;right:0;height:52px;background:#1C1F23;display:flex;align-items:center;gap:8px;padding:0 8px;z-index:5;font-family:Inter,system-ui,sans-serif}
 .docbar a{color:#fff;text-decoration:none;font-weight:700;font-size:16px;display:flex;align-items:center;gap:6px;height:44px;padding:0 8px}
 .docbar span{color:#D1D5DB;font-size:14px}
+@keyframes wkPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.75)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}
 .banner{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:#111827;color:#fff;font:600 13px Inter,sans-serif;padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 </style>
 </head>
@@ -502,12 +503,17 @@ button{cursor:pointer}
       </div>
     </div>
     <div style="{{ dueBarStyle }}">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{ dueIcon }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <sc-if value="{{ dueWarn }}" hint-placeholder-val="{{ false }}">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{ dueIcon }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>
+      </sc-if>
+      <sc-if value="{{ dueCalm }}" hint-placeholder-val="{{ true }}">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{ dueIcon }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </sc-if>
       <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
         <span style="font-size: 15px; font-weight: 700; color: {{ dueFg }}">{{ dueHead }}</span>
         <span style="font-size: 12px; color: {{ dueSubFg }}">{{ dueSub }}</span>
       </div>
-      <span style="font-size: 22px; font-weight: 700; color: {{ dueFg }}; flex-shrink: 0; text-align: right; line-height: 24px">{{ dueBig }}<br><span style="font-size: 11px; font-weight: 600">{{ dueBigLabel }}</span></span>
+      <span style="font-size: 22px; font-weight: 700; color: {{ dueNumFg }}; flex-shrink: 0; text-align: right; line-height: 24px">{{ dueBig }}<br><span style="font-size: 11px; font-weight: 600">{{ dueBigLabel }}</span></span>
     </div>
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #E1E4E8; border-radius: 10px; padding: 4px; gap: 4px; flex-shrink: 0">
       <button onClick="{{ showFluids }}" style="{{ fluidsTabStyle }}">Fluids &amp; filters</button>
@@ -904,6 +910,7 @@ class Component extends DCLogic {
     const nextIv = typeOf(nextSlot);
     const nextAt = last.hrs + 500;
     const toGo = nextAt - hours;
+    const dueLevel = toGo < 0 ? 'over' : toGo < 40 ? 'red' : toGo <= 250 ? 'yellow' : 'green';
     const dueText = toGo >= 0 ? toGo.toLocaleString('en-US') + ' hrs to go' : 'Overdue by ' + (-toGo).toLocaleString('en-US') + ' hrs';
     const fmtH = (n) => n.toLocaleString('en-US');
     const pick = this.state.interval ?? nextIv;
@@ -980,11 +987,19 @@ class Component extends DCLogic {
     return {
       hoursText: fmtH(hours) + ' hrs',
       hoursNum: fmtH(hours),
-      dueBarStyle: 'flex-shrink: 0; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; ' + (toGo < 0 ? 'background: #B91C1C' : toGo <= 100 ? 'background: #FCD34D' : 'background: #1C1F23'),
-      dueIcon: toGo < 0 ? '#FFFFFF' : toGo <= 100 ? '#1C1F23' : '#FFC20E',
-      dueFg: toGo >= 0 && toGo <= 100 ? '#1C1F23' : '#FFFFFF',
-      dueSubFg: toGo >= 0 && toGo <= 100 ? '#374151' : '#E5E7EB',
-      dueHead: (toGo < 0 ? 'Service overdue: ' : 'Next service: ') + fmtH(nextIv) + ' h',
+      dueBarStyle: 'flex-shrink: 0; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; ' + ({
+        green: 'background: #15803D; border: 3px solid #15803D',
+        yellow: 'background: #FCD34D; border: 3px solid #FCD34D',
+        red: 'background: #B91C1C; border: 3px solid #B91C1C',
+        over: 'background: #111827; border: 3px solid #DC2626; animation: wkPulse 1.6s ease-in-out infinite'
+      })[dueLevel],
+      dueWarn: dueLevel === 'red' || dueLevel === 'over',
+      dueCalm: dueLevel === 'green' || dueLevel === 'yellow',
+      dueIcon: ({ green: '#FFFFFF', yellow: '#1C1F23', red: '#FFFFFF', over: '#F87171' })[dueLevel],
+      dueFg: dueLevel === 'yellow' ? '#1C1F23' : '#FFFFFF',
+      dueNumFg: dueLevel === 'over' ? '#F87171' : dueLevel === 'yellow' ? '#1C1F23' : '#FFFFFF',
+      dueSubFg: dueLevel === 'yellow' ? '#374151' : '#E5E7EB',
+      dueHead: dueLevel === 'over' ? 'SERVICE OVERDUE · ' + fmtH(nextIv) + ' h' : (dueLevel === 'red' ? 'Service due soon: ' : 'Next service: ') + fmtH(nextIv) + ' h',
       dueSub: 'Due at ' + fmtH(nextAt) + ' hrs · last at ' + fmtH(last.hrs) + ' hrs',
       dueBig: fmtH(Math.abs(toGo)),
       dueBigLabel: toGo < 0 ? 'HRS OVER' : 'HRS TO GO',
