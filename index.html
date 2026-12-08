@@ -739,10 +739,7 @@ button{cursor:pointer}
           <span style="font-size: 17px; font-weight: 700">Your next service</span>
           <span style="font-size: 14px; color: #374151">{{ custServiceLine }}</span>
           <span style="font-size: 13px; color: #4B5563">{{ custKitLine }}</span>
-          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px">
-            <button onClick="{{ orderKit }}" style="{{ kitStyle }}">Order service kit</button>
-            <button onClick="{{ askService }}" style="{{ svcStyle }}">Request service</button>
-          </div>
+          <button onClick="{{ orderKit }}" style="{{ svcStyle }}; margin-top: 4px">Order service kit or request service</button>
           <sc-if value="{{ orderSent }}" hint-placeholder-val="{{ false }}">
             <div style="border-radius: 10px; border: 1px solid #A7F3D0; background: #ECFDF5; color: #065F46; padding: 10px 12px; font-size: 14px; line-height: 19px; font-weight: 600">{{ sentLine }}</div>
           </sc-if>
@@ -1312,7 +1309,7 @@ class Component extends DCLogic {
           selectAllLabel: allOn ? 'Clear all' : 'Select all',
           selectAll: () => { const next = Object.assign({}, picked); shown.forEach((x) => { next[x.name] = !allOn; }); this.setState({ picked: next, orderSent: null }); },
           kitRows, orderHead: n + ' ITEMS IN THE ' + fmtH(nextIv) + ' H SERVICE KIT',
-          orderTitle: this.state.dealer === true ? 'Request service' : 'Order service kit',
+          orderTitle: this.state.dealer === true ? 'Request service' : this.state.dealer === false ? 'Order service kit' : 'Service kit or service request',
           ordering: !!this.state.ordering,
           openOrder: () => this.setState({ ordering: true, poMissing: false, dealer: null, dealerMissing: false }),
           closeOrder: () => this.setState({ ordering: false }),
@@ -1358,7 +1355,7 @@ class Component extends DCLogic {
       kitStyle: 'min-height: 48px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; padding: 6px 8px; border: 2px solid #1C1F23; background: #FFFFFF; color: #1C1F23',
       svcStyle: 'min-height: 48px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; padding: 6px 8px; border: 0; background: #FFC20E; color: #1C1F23',
       askQuote: () => this.setState({ sent: Object.assign({}, this.state.sent, { quote: true }) }),
-      orderKit: () => this.setState({ ordering: true, dealer: false, po: '', poMissing: false, dealerMissing: false, orderSent: null }),
+      orderKit: () => this.setState({ ordering: true, dealer: null, po: '', poMissing: false, dealerMissing: false, orderSent: null }),
       askService: () => this.setState({ ordering: true, dealer: true, po: '', poMissing: false, dealerMissing: false, orderSent: null }),
       hoursNum: fmtH(hours),
       dueBarStyle: 'flex-shrink: 0; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; ' + ({
