@@ -651,10 +651,10 @@ button{cursor:pointer}
           </div>
           <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Hour meter
-              <input value="4,812" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; min-width: 0">
+              <input value="4,812" inputmode="numeric" onInput="{{ setLogHrs }}" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; min-width: 0">
             </label>
             <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #374151">Technician
-              <input value="[Technician]" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; min-width: 0">
+              <input value="[Technician]" onInput="{{ setLogBy }}" style="height: 44px; box-sizing: border-box; border: 1px solid #D1D5DB; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400; color: #111827; min-width: 0">
             </label>
           </div>
           <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #4B5563"><span>DONE? UNCHECK ANYTHING SKIPPED</span><span>{{ logCount }}</span></div>
@@ -872,9 +872,25 @@ class Component extends DCLogic {
       { name: 'Track gearbox oil', sub: 'Axle Oil 97321 80W-90 + O-ring VOE983505 ×4 · first at 500 h', qty: '7 L total', iv: 2000 },
       { name: 'Coolant', sub: 'Volvo VCS-2 Ready Mixed', qty: '35 L', iv: 6000 }
     ];
-    const hours = 4812;
-    const nextAt = Math.ceil(hours / 500) * 500;
-    const nextIv = [2000, 1000, 500].find((v) => nextAt % v === 0);
+    let hours = 4812;
+    // slot = where the service sits in the 500 h sequence (sets which items are due)
+    // hrs = actual hour meter reading when it was done (sets when the next one is due)
+    const SERVICES = [
+      { id: 's4500', date: 'Oct 20, 2026', hrs: 4560, slot: 4500, iv: 500, by: '[Technician]', skipped: [], note: '' },
+      { id: 's4000', date: 'May 28, 2026', hrs: 4030, slot: 4000, iv: 2000, by: '[Technician]', skipped: ['Air compressor filters'], note: 'Air compressor filters on back order. Installed Jun 9 at 4,061 hrs.' },
+      { id: 's3500', date: 'Feb 11, 2026', hrs: 3520, slot: 3500, iv: 500, by: '[Technician]', skipped: [], note: 'Oil samples taken: engine and hydraulic.' },
+      { id: 's3000', date: 'Nov 6, 2025', hrs: 2990, slot: 3000, iv: 1000, by: '[Technician]', skipped: [], note: '' }
+    ];
+    const typeOf = (slot) => [2000, 1000, 500].find((v) => slot % v === 0);
+    const allSvc = this.state.added.concat(SERVICES);
+    const last = allSvc[0];
+    hours = Math.max(hours, last.hrs);
+    const nextSlot = last.slot + 500;
+    const nextIv = typeOf(nextSlot);
+    const nextAt = last.hrs + 500;
+    const toGo = nextAt - hours;
+    const dueText = toGo >= 0 ? toGo.toLocaleString('en-US') + ' hrs to go' : 'Overdue by ' + (-toGo).toLocaleString('en-US') + ' hrs';
+    const fmtH = (n) => n.toLocaleString('en-US');
     const pick = this.state.interval ?? nextIv;
     const fits = (x) => pick === 'all' || pick % x.iv === 0;
     const fmt = (x) => Object.assign({}, x, { sub: x.sub.replace(/VOE\d+/g, 'VOE ••••••'), every: x.iv.toLocaleString('en-US') + ' h' });
@@ -888,13 +904,6 @@ class Component extends DCLogic {
         : chipBase + 'border: 1px solid #D1D5DB; background: #FFFFFF; color: #374151; font-weight: 500',
       pick: () => this.setState({ interval: v })
     }));
-    const SERVICES = [
-      { id: 's4500', date: 'Oct 20, 2026', hrs: 4500, iv: 500, by: '[Technician]', skipped: [], note: '' },
-      { id: 's4000', date: 'May 28, 2026', hrs: 4000, iv: 2000, by: '[Technician]', skipped: ['Air compressor filters'], note: 'Air compressor filters on back order. Installed Jun 9 at 4,031 hrs.' },
-      { id: 's3500', date: 'Feb 11, 2026', hrs: 3500, iv: 500, by: '[Technician]', skipped: [], note: 'Oil samples taken: engine and hydraulic.' },
-      { id: 's3000', date: 'Nov 6, 2025', hrs: 3000, iv: 1000, by: '[Technician]', skipped: [], note: '' }
-    ];
-    const allSvc = this.state.added.concat(SERVICES);
     const itemsFor = (iv) => PARTS.concat(FLUIDS).filter((x) => iv % x.iv === 0).map((x) => x.name);
     const chipOk = 'font-size: 11px; font-weight: 700; border-radius: 5px; padding: 3px 7px; flex-shrink: 0; color: #FFFFFF; background: #15803D';
     const chipWarn = 'font-size: 11px; font-weight: 700; border-radius: 5px; padding: 3px 7px; flex-shrink: 0; color: #1C1F23; background: #FCD34D';
@@ -915,7 +924,6 @@ class Component extends DCLogic {
         toggle: () => this.setState({ open: open ? null : v.id })
       };
     });
-    const last = allSvc[0];
     const logIv = this.state.logIv ?? nextIv;
     const logItems = itemsFor(logIv).map((n) => {
       const sk = !!this.state.skipped[n];
@@ -929,8 +937,6 @@ class Component extends DCLogic {
       pick: () => this.setState({ logIv: v, skipped: {} })
     }));
     const doneCount = logItems.filter((x) => x.mark).length;
-    const dueAt = last.hrs >= nextAt - 250 ? nextAt + 500 : nextAt;
-    const dueIv = [2000, 1000, 500].find((v) => dueAt % v === 0);
     const label = pick === 'all' ? 'ALL' : pick.toLocaleString('en-US') + ' H SERVICE';
     const n = 25;
     let s = 123;
@@ -967,21 +973,25 @@ class Component extends DCLogic {
       showHistory: () => this.setState({ tab: 'history' }),
       partsHead: 'FILTERS & PARTS · ' + label,
       fluidsHead: 'FLUIDS · ' + label,
-      nextTitle: 'Next: ' + nextIv.toLocaleString('en-US') + ' h service at ' + nextAt.toLocaleString('en-US') + ' hrs',
-      nextSub: (nextAt - hours) + ' hrs to go · list below is for that service',
+      nextTitle: 'Next: ' + fmtH(nextIv) + ' h service at ' + fmtH(nextAt) + ' hrs',
+      nextSub: dueText + ' · 500 hrs after last service at ' + fmtH(last.hrs),
       lastTitle: last.iv.toLocaleString('en-US') + ' h service',
       lastSub: last.date + ' · ' + last.hrs.toLocaleString('en-US') + ' hrs',
-      nextShort: dueIv.toLocaleString('en-US') + ' h service',
-      nextShortSub: 'At ' + dueAt.toLocaleString('en-US') + ' hrs · ' + (dueAt - hours) + ' to go',
+      nextShort: fmtH(nextIv) + ' h service',
+      nextShortSub: 'At ' + fmtH(nextAt) + ' hrs · ' + dueText.replace(' hrs to go', ' to go'),
       logging: this.state.logging,
       logCount: doneCount + ' of ' + logItems.length + ' done',
-      openLog: () => this.setState({ logging: true, logIv: null, skipped: {} }),
+      setLogHrs: (e) => { this.logHrs = e.target.value; },
+      setLogBy: (e) => { this.logBy = e.target.value; },
+      openLog: () => { this.logHrs = null; this.logBy = null; this.setState({ logging: true, logIv: null, skipped: {} }); },
       closeLog: () => this.setState({ logging: false }),
       saveLog: () => {
         const id = 'new' + Date.now();
         const skipped = logItems.filter((x) => !x.mark).map((x) => x.name);
+        const typed = parseInt(String(this.logHrs ?? '').replace(/[^0-9]/g, ''), 10);
+        const hrs = Number.isFinite(typed) && typed > 0 ? typed : hours;
         this.setState({ logging: false, tab: 'services', open: id,
-          added: [{ id, date: 'Today', hrs: hours, iv: logIv, by: '[Technician]', skipped, note: '' }].concat(this.state.added) });
+          added: [{ id, date: 'Today', hrs, slot: nextSlot, iv: logIv, by: (this.logBy || '[Technician]'), skipped, note: '' }].concat(this.state.added) });
       }
     };
   }
